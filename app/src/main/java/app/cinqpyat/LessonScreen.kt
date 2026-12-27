@@ -95,24 +95,33 @@ fun LessonScreen(app: Store, course: Course, speech: Speech, session: Session, o
     DisposableEffect(session) { onDispose { speech.stop() } }
     BackHandler { asking = true }
 
+    // What was typed, picked or said when it wasn't quite right.
+    var slip by remember(session) { mutableStateOf<String?>(null) }
+    fun finish() {
+        app.edit { s.complete(session.lesson, today(), session.measuredPace, session.results) }
+        onDone()
+    }
+
     fun advance(right: Boolean? = null) {
         val card = session.card ?: return
         speech.stop()
         val seconds = (System.nanoTime() - since) / 1e9f
         since = System.nanoTime()
         if (right != null) app.edit {
+            val trust = if (session.lesson.chapter?.personal == true) 0.5f else 1f
             when {
-                card is Card.Drill && !card.retry -> s.record(card.phrase.id, card.kind.skill, card.kind.tier, card.chapter.level, right, today())
-                card is Card.Open -> s.rate(card.task.skill, card.chapter.level.ordinal.toFloat(), right)
-                card is Card.Talk -> s.rate(if (card.listen) Skill.LISTEN else Skill.READ, card.chapter.level.ordinal.toFloat(), right)
+                card is Card.Drill && !card.retry -> {
+                    s.record(card.phrase.id, card.kind.skill, card.kind.tier, card.chapter.level, right, today(), if (card.chapter.personal) 0.5f else 1f)
+                    slip?.let { s.missed(Miss(card.phrase.id, card.kind.skill, card.phrase.text, card.answer, it)) }
+                }
+                card is Card.Open -> s.rate(card.task.skill, card.chapter.level.ordinal.toFloat(), right, trust)
+                card is Card.Talk -> s.rate(if (card.listen) Skill.LISTEN else Skill.READ, card.chapter.level.ordinal.toFloat(), right, trust)
                 else -> {}
             }
         }
+        slip = null
         session.next(seconds, right)
-        if (session.done) {
-            app.edit { s.complete(session.lesson, today(), session.measuredPace) }
-            onDone()
-        }
+        if (session.done) finish()
         tick++
     }
 
@@ -144,7 +153,7 @@ fun LessonScreen(app: Store, course: Course, speech: Speech, session: Session, o
                 speech.stop()
                 if (skill == Skill.LISTEN) muted = true
                 session.without(skill)
-                if (session.done) { app.edit { s.complete(session.lesson, today(), session.measuredPace) }; onDone() }
+                if (session.done) finish()
                 tick++
             }
             when (c) {
@@ -153,7 +162,7 @@ fun LessonScreen(app: Store, course: Course, speech: Speech, session: Session, o
                 is Card.Meet -> MeetCard(c, stage) { go() }
                 is Card.Talk -> TalkCard(c, stage, onQuiet = { skip(Skill.LISTEN) }) { go(it) }
                 is Card.Open -> OpenCard(c, stage, onSkip = { skip(Skill.SPEAK) }) { go(it) }
-                is Card.Drill -> DrillCard(c, stage, onSkip = { skip(c.kind.skill) }) { go(it) }
+                is Card.Drill -> DrillCard(c, stage, onSlip = { slip = it }, onSkip = { skip(c.kind.skill) }) { go(it) }
             }
         }
     }
@@ -182,6 +191,7 @@ fun HookCard(c: Card.Hook, onKnown: () -> Unit = {}, onNext: () -> Unit) {
     Column(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onNext).padding(24.dp)) {
         Picture(c.chapter.picture, p, Modifier.weight(1f).fillMaxWidth())
         Spacer(Modifier.height(20.dp))
+        if (c.chapter.personal) Text("Written for you", Modifier.padding(bottom = 6.dp), style = Type.small, color = p.onHue)
         Text(c.chapter.title, style = Type.title.copy(fontSize = Type.giant.fontSize, lineHeight = Type.giant.lineHeight), color = p.onHue)
         Spacer(Modifier.height(12.dp))
         Text(c.chapter.hook, style = Type.body, color = p.onHue)
@@ -360,11 +370,11 @@ fun Choice(text: String, picked: String?, answer: String, target: Boolean, onPic
 
 // ---------------------------------------------------------------- Drills
 
-/** [note] is a word of explanation shown with the verdict. */
-private class Result(val verdict: Verdict, val note: String? = null)
+/** [note] is a word of explanation shown with the verdict; [given] is the learner's own answer, when it wasn't quite right. */
+private class Result(val verdict: Verdict, val note: String? = null, val given: String? = null)
 
 @Composable
-fun DrillCard(c: Card.Drill, stage: Stage, placement: Boolean = false, onSkip: () -> Unit = {}, onDone: (Boolean) -> Unit) {
+fun DrillCard(c: Card.Drill, stage: Stage, placement: Boolean = false, onSlip: (String) -> Unit = {}, onSkip: () -> Unit = {}, onDone: (Boolean) -> Unit) {
     val p = LocalPalette.current
     var result by remember { mutableStateOf<Result?>(null) }
     var picked by remember { mutableStateOf<String?>(null) }
@@ -373,12 +383,16 @@ fun DrillCard(c: Card.Drill, stage: Stage, placement: Boolean = false, onSkip: (
     val typing = kind == Kind.GAP_TYPE || kind == Kind.DICTATE || kind == Kind.WRITE_ALL
     val full = c.phrase.text
 
-    fun settle(r: Result) { result = r; if (kind.skill != Skill.LISTEN || placement) stage.auto(full) }
+    fun settle(r: Result) {
+        result = r
+        r.given?.takeIf { it.isNotBlank() }?.let(onSlip)
+        if (kind.skill != Skill.LISTEN || placement) stage.auto(full)
+    }
     fun check() = settle(
         when (Grader.typed(typed, c.answer, stage.lang, stage.strict)) {
             Verdict.RIGHT -> Result(Verdict.RIGHT)
-            Verdict.CLOSE -> Result(Verdict.CLOSE, "Nearly. Check the spelling:")
-            Verdict.WRONG -> Result(Verdict.WRONG, "You wrote “${typed.trim()}”. It's")
+            Verdict.CLOSE -> Result(Verdict.CLOSE, "Nearly. Check the spelling:", typed.trim())
+            Verdict.WRONG -> Result(Verdict.WRONG, "You wrote “${typed.trim()}”. It's", typed.trim())
         },
     )
     LaunchedEffect(Unit) { if (kind.skill == Skill.LISTEN || kind == Kind.SHADOW) stage.say(full) }
@@ -410,11 +424,11 @@ fun DrillCard(c: Card.Drill, stage: Stage, placement: Boolean = false, onSkip: (
                     val target = kind == Kind.GAP_PICK || kind == Kind.HEAR_PICK
                     Choice(o.shown(stage.marks), picked, c.answer.shown(stage.marks), target) {
                         picked = o.shown(stage.marks)
-                        settle(Result(if (o == c.answer) Verdict.RIGHT else Verdict.WRONG))
+                        settle(if (o == c.answer) Result(Verdict.RIGHT) else Result(Verdict.WRONG, given = o))
                     }
                 }
                 kind == Kind.BUILD -> Build(c, stage, result != null) { made ->
-                    settle(if (Grader.words(made, stage.lang) == Grader.words(full, stage.lang)) Result(Verdict.RIGHT) else Result(Verdict.WRONG, "You wrote “${made.shown(stage.marks)}”. It's"))
+                    settle(if (Grader.words(made, stage.lang) == Grader.words(full, stage.lang)) Result(Verdict.RIGHT) else Result(Verdict.WRONG, "You wrote “${made.shown(stage.marks)}”. It's", made))
                 }
                 kind == Kind.WRITE_ALL -> Field(typed, result != null)
                 kind.skill == Skill.SPEAK && result == null -> Speak(c, stage) { settle(it) }
@@ -520,7 +534,7 @@ private fun Speak(c: Card.Drill, stage: Stage, onResult: (Result) -> Unit) {
                     tries++
                     val got = Grader.spoken(h.guesses, text, stage.lang)
                     if (got.score >= 0.75f) onResult(Result(Verdict.RIGHT))
-                    else if (tries >= 2) onResult(Result(Verdict.WRONG, "I heard “${h.guesses.first()}”"))
+                    else if (tries >= 2) onResult(Result(Verdict.WRONG, "I heard “${h.guesses.first()}”", h.guesses.first()))
                     else { heard = got; note = "I heard “${h.guesses.first()}”. Try once more." }
                 }
                 Hearing.Nothing -> note = "I didn't catch that. Tap and try again."

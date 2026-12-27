@@ -207,6 +207,34 @@ class ScreensTest {
         assertTrue(Store(File(app.filesDir, "progress.json"))[Lang.RU].heritage)
     }
 
+    @Test fun account() {
+        val st = seeded()
+        st.edit { st[Lang.FR].note = "You often use the infinitive where the past is needed, as in “j'ai manger”."; interests = "cooking" }
+        var account by mutableStateOf(Account(available = true))
+        show { MainScreen(app.store, app.courses, speech, true, Tab.YOU, {}, { _, _ -> }, {}, {}, account) }
+        rule.onNodeWithText("Sign in with Google").assertExists()
+        shot("account-out")
+        account = Account(available = true, name = "you@example.com")
+        shot("account-in")
+        rule.onNodeWithContentDescription("What do you like? Chapters will be set there").performTextReplacement("sailing")
+        rule.onNodeWithText("Save").performClick()
+        assertEquals("sailing", app.store.interests)
+    }
+
+    @Test fun mistakesAreKept() {
+        val s = seeded()[Lang.FR]
+        val course = app.course(Lang.FR)
+        val c = chapter(Lang.FR, "cafe")
+        val card = DrillMaker(course, Random(1)).make(c, c.phrases[0], Skill.READ, 1, false)
+        val session = Session(Lesson(Lang.FR, c, true, listOf(card)), course, 1f, Random(1))
+        show { LessonScreen(app.store, course, speech, session, {}, {}) }
+        val wrong = card.options.first { it != card.answer }
+        rule.onNodeWithText(wrong).performClick()
+        rule.onNodeWithText("Continue").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(Miss("cafe:0", Skill.READ, card.phrase.text, card.answer, wrong)), s.misses)
+    }
+
     @Test fun reminders() {
         shadowOf(app).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         val st = seeded()

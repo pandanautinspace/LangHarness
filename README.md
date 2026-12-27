@@ -1,6 +1,6 @@
 # Cinq Пять
 
-A five-minute lesson a day in French, Russian or both, for Android. Native Kotlin and Jetpack Compose. No account, no server, no ads: progress stays on the phone.
+A five-minute lesson a day in French, Russian or both, for Android. Native Kotlin and Jetpack Compose. It works without an account. Signing in with Google adds lessons written around your own mistakes, and backs up your progress.
 
 Each lesson takes one idea the way Imprint does (a picture, a hook, a sentence that changes when you tap) and then has you read, listen, speak and write with it.
 
@@ -8,11 +8,21 @@ Each lesson takes one idea the way Imprint does (a picture, a hook, a sentence t
 
 Needs JDK 17+ and the Android SDK (path in `local.properties`).
 
-    ./gradlew assembleRelease     # app/build/outputs/apk/release/app-release.apk
-    ./gradlew installRelease      # onto a connected phone
+    ./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
+    ./gradlew installDebug        # onto a connected phone
     ./gradlew testDebugUnitTest   # also draws every screen to app/build/shots
 
-The release build is signed with the debug key, which is fine for your own phone but not for the Play Store.
+The build files, app id and signing setup are the ones AI Studio made, so it can still build the app there. Release builds need its upload key.
+
+## Firebase
+
+Sign-in, Firestore, App Check and Gemini all go through the existing Firebase project. A build without its config runs fine but has no sign-in. To build with it on your own machine:
+
+1. Download `google-services.json` for `com.aistudio.slovomot.kqzrmp` from the Firebase console into `app/`. Git ignores it.
+2. Add your debug key's SHA-1 (`./gradlew signingReport`) to the Android app there, or Google sign-in will refuse the build.
+3. Run the app once, find the App Check debug token in logcat, and register it under App Check.
+
+`firestore.rules` is unchanged. `Records.kt` fits progress into the collections it allows: phrases are `reviewCards`, chapters are `lessons`, study days are `reviewSessions`. Ids start with `cinq_`, so lessons and cards from Slovo & Mot are left alone.
 
 Listening uses the phone's text-to-speech and speaking uses its speech recogniser, which may send audio to its provider (usually Google). Without a recogniser you compare yourself with the model and judge your own attempt.
 
@@ -25,7 +35,9 @@ Listening uses the phone's text-to-speech and speaking uses its speech recognise
 - **Spaced review:** each phrase has its own interval, which grows with success and shrinks after a miss. Heavy backlogs become a review-only lesson.
 - **Pace:** estimates scale to your real speed. If you're running long, spare exercises are dropped; if you're consistently slower, a chapter is split over two days.
 
-All of this is in `Engine.kt`, which has no Android code in it.
+- **Your own chapters:** when you're signed in, the app keeps what you got wrong and what you answered instead. After a lesson, Gemini turns those mistakes into a short note, which you can edit under You, and a new chapter. About every third lesson uses one, and they fill in when the built-in course has nothing left at your level. Getting a phrase right clears its mistake.
+
+All but the last is in `Engine.kt`, which has no Android code in it. `Personal.kt` holds the request to Gemini and the checks its chapters must pass; `Cloud.kt` does the talking. Gemini decides what a chapter is about, never when you review or how hard it gets: its chapters count half towards your ratings and are never used in the level check. A Russian stress mark it writes is shown only if the built-in course has the same word stressed the same way.
 
 ## Adding chapters
 

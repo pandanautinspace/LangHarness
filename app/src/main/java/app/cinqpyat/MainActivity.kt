@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configureAppCheck(this, intent) // before anything else touches Firebase
+        if (savedInstanceState == null) app.cloud.refresh(write = false)
         enableEdgeToEdge()
         nav = ViewModelProvider(this)[Navigator::class.java]
         if (savedInstanceState == null) open(intent)
@@ -106,7 +108,7 @@ class MainActivity : ComponentActivity() {
             enableEdgeToEdge(style, style)
         }
         when {
-            !store.welcomed -> Welcome(store) {
+            !store.welcomed -> Welcome(store, app.cloud.account(this)) {
                 store.welcome()
                 if (!Reminders.canNotify(this)) allowNotifications()
             }
@@ -116,7 +118,7 @@ class MainActivity : ComponentActivity() {
             screen is Screen.Learn -> InLanguage(screen.session.lesson.lang, dark) {
                 LessonScreen(
                     store, app.course(screen.session.lesson.lang), app.speech, screen.session,
-                    onDone = { nav.screen = Screen.Done(screen.session) }, onLeave = { nav.screen = Screen.Main },
+                    onDone = { nav.screen = Screen.Done(screen.session); app.cloud.refresh() }, onLeave = { nav.screen = Screen.Main },
                     onKnown = { chapter ->
                         val lang = screen.session.lesson.lang
                         store.edit { store[lang].also { s -> s.done += chapter.id; if (s.half == chapter.id) s.half = null } }
@@ -128,6 +130,7 @@ class MainActivity : ComponentActivity() {
             else -> MainScreen(
                 store, app.courses, app.speech, canNotify, nav.tab, { nav.tab = it },
                 onLesson = ::learn, onPlacement = { nav.screen = Screen.Place(it, null) }, onAllowNotify = ::allowNotifications,
+                account = app.cloud.account(this),
             )
         }
     }

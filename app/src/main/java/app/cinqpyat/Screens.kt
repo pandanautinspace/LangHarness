@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -62,7 +64,7 @@ private fun clock(s: LangState): String {
 
 /** Choose languages and times. The level check waits until the first lesson. */
 @Composable
-fun Welcome(app: Store, onStart: () -> Unit) {
+fun Welcome(app: Store, account: Account = Account(), onStart: () -> Unit) {
     app.version
     val dark = isSystemInDarkTheme()
     val p = palette(Lang.FR, dark)
@@ -74,6 +76,9 @@ fun Welcome(app: Store, onStart: () -> Unit) {
             Text("Every lesson has you read, listen, speak and write. Pick a time and a reminder will bring you back.", style = Type.body, color = p.ink)
             Spacer(Modifier.height(24.dp))
             Lang.entries.forEach { lang -> InLanguage(lang, dark) { LanguageRow(app, lang) } ; Spacer(Modifier.height(14.dp)) }
+            if (account.available && account.name == null) QuietButton(if (account.busy) "Signing in…" else "Used this before? Sign in to bring your progress back", color = p.ink, onClick = account.signIn)
+            else if (account.busy) Text("Looking for your progress…", style = Type.small, color = p.quiet)
+            account.problem?.let { Text(it, style = Type.small, color = p.ink) }
         }
         InLanguage(Lang.FR, dark) {
             BigButton("Start", Modifier.padding(20.dp).widthIn(max = 520.dp), enabled = Lang.entries.any { app[it].on }, onClick = onStart)
@@ -127,6 +132,7 @@ private fun TimeButton(app: Store, lang: Lang, color: Color) {
 fun MainScreen(
     app: Store, courses: Map<Lang, Course>, speech: Speech, canNotify: Boolean, tab: Tab, onTab: (Tab) -> Unit,
     onLesson: (Lang, Chapter?) -> Unit, onPlacement: (Lang) -> Unit, onAllowNotify: () -> Unit,
+    account: Account = Account(),
 ) {
     app.version
     val dark = isSystemInDarkTheme()
@@ -138,7 +144,7 @@ fun MainScreen(
                 when (tab) {
                     Tab.TODAY -> Today(app, courses, speech, dark, canNotify, onLesson, onAllowNotify)
                     Tab.CHAPTERS -> Chapters(app, courses, dark, onLesson)
-                    Tab.YOU -> You(app, dark, onPlacement)
+                    Tab.YOU -> You(app, dark, account, onPlacement)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).widthIn(max = 600.dp)) {
@@ -199,7 +205,7 @@ private fun Poster(s: LangState, course: Course, onStart: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(p.hue).clickable(role = Role.Button, onClick = onStart).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(course.lang.native, Modifier.weight(1f), style = Type.line, color = p.onHue)
-            Text(if (s.placed) s.level.name else "Level check first", style = Type.small, color = p.onHue)
+            Text(if (!s.placed) "Level check first" else if (chapter?.personal == true) "Written for you" else s.level.name, style = Type.small, color = p.onHue)
         }
         Picture(if (!s.placed) "signpost" else chapter?.picture ?: "book", p, Modifier.fillMaxWidth().height(150.dp).padding(vertical = 8.dp))
         Text(
@@ -260,11 +266,12 @@ private fun Chapters(app: Store, courses: Map<Lang, Course>, dark: Boolean, onLe
         }
         InLanguage(lang, dark) {
             val p = LocalPalette.current
-            Level.entries.forEach { level ->
-                val list = courses.getValue(lang).at(level).filter { s.heritage || !it.home }
+            val all = courses.getValue(lang).chapters.filter { s.heritage || !it.home }
+            val groups = listOf("Written for you" to all.filter { it.personal }) + Level.entries.map { l -> l.name to all.filter { !it.personal && it.level == l } }
+            groups.forEach { (name, list) ->
                 if (list.isEmpty()) return@forEach
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Bottom) {
-                    Text(level.name, Modifier.weight(1f), style = Type.title, color = base.ink)
+                    Text(name, Modifier.weight(1f), style = Type.title, color = base.ink)
                     Text("${list.count { it.id in s.done }} of ${list.size}", style = Type.small, color = base.quiet)
                 }
                 list.forEach { c ->
@@ -289,8 +296,9 @@ private fun Chapters(app: Store, courses: Map<Lang, Course>, dark: Boolean, onLe
 }
 
 @Composable
-private fun You(app: Store, dark: Boolean, onPlacement: (Lang) -> Unit) = Page {
+private fun You(app: Store, dark: Boolean, account: Account, onPlacement: (Lang) -> Unit) = Page {
     val base = LocalPalette.current
+    if (account.available) AccountCard(app, account)
     Lang.entries.forEach { lang ->
         InLanguage(lang, dark) {
             val p = LocalPalette.current
@@ -311,6 +319,10 @@ private fun You(app: Store, dark: Boolean, onPlacement: (Lang) -> Unit) = Page {
                         Skill.entries.forEach { skill -> SkillBar(skill, s.ability[skill.ordinal], base, p) }
                         if (s.mem.isNotEmpty()) Text("${s.mem.size} phrases met, ${s.mem.count { it.value.strength >= 21 }} of them good for three weeks or more", Modifier.padding(top = 10.dp), style = Type.small, color = base.quiet)
                     }
+                    if (s.note.isNotBlank()) {
+                        Spacer(Modifier.height(14.dp))
+                        Editable("What your own chapters work on", s.note, Personal.NOTE_LENGTH) { app.edit { s.note = it } }
+                    }
                     QuietButton(if (s.placed) "Check my level again" else "Check my level", Modifier.padding(top = 4.dp), color = base.ink) { onPlacement(lang) }
                 }
             }
@@ -323,6 +335,45 @@ private fun You(app: Store, dark: Boolean, onPlacement: (Lang) -> Unit) = Page {
         }
         Switch(app.stressMarks, app::showStress, Modifier.semantics { contentDescription = "Show Russian stress" })
     }
+}
+
+@Composable
+private fun AccountCard(app: Store, account: Account) {
+    val p = LocalPalette.current
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card).padding(20.dp)) {
+        Text("Chapters written for you", style = Type.title, color = p.ink)
+        Spacer(Modifier.height(6.dp))
+        if (account.name == null) {
+            Text(
+                "Sign in and about every third lesson will be built around your own mistakes. Your progress is backed up too. " +
+                    "Your mistakes, levels and interests are sent to Google's Gemini to write the chapters.",
+                style = Type.body, color = p.ink,
+            )
+            Spacer(Modifier.height(14.dp))
+            BigButton(if (account.busy) "Signing in…" else "Sign in with Google", back = p.ink, front = p.paper, enabled = !account.busy, onClick = account.signIn)
+        } else {
+            Text(if (account.busy) "Updating…" else "Signed in as ${account.name}", style = Type.small, color = p.quiet)
+            Spacer(Modifier.height(14.dp))
+            Editable("What do you like? Chapters will be set there", app.interests, 200) { app.edit { interests = it } }
+            QuietButton("Sign out", color = p.ink, onClick = account.signOut)
+        }
+        account.problem?.let { Text(it, Modifier.padding(top = 8.dp), style = Type.small, color = p.ink) }
+    }
+}
+
+/** Text that stays as it is until Save is tapped. */
+@Composable
+private fun Editable(label: String, saved: String, limit: Int, onSave: (String) -> Unit) {
+    val p = LocalPalette.current
+    var text by remember(saved) { mutableStateOf(saved) }
+    Text(label, style = Type.small, color = p.quiet)
+    Spacer(Modifier.height(6.dp))
+    BasicTextField(
+        text, { text = it.take(limit) }, Modifier.fillMaxWidth().semantics { contentDescription = label },
+        textStyle = Type.body.copy(color = p.ink), cursorBrush = SolidColor(p.ink),
+        decorationBox = { field -> Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.5.dp, p.line, RoundedCornerShape(16.dp)).padding(14.dp)) { field() } },
+    )
+    if (text != saved) QuietButton("Save", color = p.ink) { onSave(text.trim()) }
 }
 
 /** One segment per level, A1 to C1, filled to where this skill stands. */

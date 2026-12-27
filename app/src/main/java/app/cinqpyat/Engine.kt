@@ -24,9 +24,15 @@ class Mem(var strength: Float = 1f, var due: Long = 0, val tally: IntArray = Int
         due = today + strength.roundToInt().coerceAtLeast(1)
     }
 
+    /** The day of the latest answer. */
+    val last get() = due - strength.roundToInt().coerceAtLeast(1)
+
     /** How late this is, relative to how long it was meant to last. */
     fun urgency(today: Long) = (today - due + 1) / strength
 }
+
+/** A mistake nobody has fixed yet: what was asked for and what came out instead. */
+data class Miss(val phrase: String, val skill: Skill, val text: String, val expected: String, val got: String)
 
 /** Everything known about the learner in one language. */
 class LangState {
@@ -46,22 +52,36 @@ class LangState {
     var pace = 1f
     val mem = mutableMapOf<String, Mem>()
     val days = sortedSetOf<Long>()
+    /** Right answers and all answers, by day. */
+    val scores = mutableMapOf<Long, IntArray>()
+    /** Recent mistakes, oldest first. A right answer to the same phrase in the same skill clears one. */
+    val misses = mutableListOf<Miss>()
+    /** What the AI has noticed about this learner. They can read and change it. */
+    var note = ""
+    /** Chapters written for this learner, by id, in the course file format. */
+    val personal = mutableMapOf<String, String>()
 
     val overall get() = ability.average().toFloat()
     val level get() = levelOf(if (heritage) ability[Skill.WRITE.ordinal] else overall)
     fun due(today: Long) = mem.count { it.value.due <= today }
 
-    fun record(phrase: String, skill: Skill, tier: Int, level: Level, right: Boolean, today: Long) {
+    fun record(phrase: String, skill: Skill, tier: Int, level: Level, right: Boolean, today: Long, trust: Float = 1f) {
         // A new phrase always comes back the next day, however well its first lesson goes.
         mem.getOrPut(phrase) { Mem(due = today + 1) }.answer(skill, right, tier, today)
-        rate(skill, level.ordinal + (tier - 2) * 0.3f, right)
+        if (right) misses.firstOrNull { it.phrase == phrase && it.skill == skill }?.let(misses::remove)
+        rate(skill, level.ordinal + (tier - 2) * 0.3f, right, trust)
     }
 
-    /** Elo-style: surprising results move the estimate more than expected ones. */
-    fun rate(skill: Skill, difficulty: Float, right: Boolean) {
+    fun missed(miss: Miss) {
+        misses += miss
+        while (misses.size > 40) misses.removeAt(0)
+    }
+
+    /** Elo-style: surprising results move the estimate more than expected ones. [trust] is lower when the difficulty is only the AI's guess. */
+    fun rate(skill: Skill, difficulty: Float, right: Boolean, trust: Float = 1f) {
         val i = skill.ordinal
         val expected = 1f / (1f + exp(-(ability[i] - difficulty + 0.8f) * 1.6f))
-        ability[i] = (ability[i] + 0.2f * ((if (right) 1f else 0f) - expected)).coerceIn(0f, 5f)
+        ability[i] = (ability[i] + 0.2f * trust * ((if (right) 1f else 0f) - expected)).coerceIn(0f, 5f)
     }
 
     fun streak(today: Long): Int {
@@ -155,11 +175,19 @@ class Lesson(val lang: Lang, val chapter: Chapter?, val finishesChapter: Boolean
 class Planner(private val course: Course, private val rng: Random = Random.Default) {
     private val maker = DrillMaker(course, rng)
 
-    /** The next unfinished chapter at the learner's level or above, then what's left below, hardest first. */
-    fun nextChapter(s: LangState): Chapter? =
-        course.chapters.firstOrNull { it.id == s.half }
-            ?: open(s).firstOrNull { it.level >= s.level }
-            ?: open(s).maxByOrNull { it.level }
+    /**
+     * The next unfinished chapter at the learner's level or above, then what's left below, hardest first.
+     * Every third lesson goes to a chapter written for them, if one is waiting. So does any lesson once
+     * the built-in course has nothing left at their level.
+     */
+    fun nextChapter(s: LangState): Chapter? {
+        val (own, built) = open(s).partition { it.personal }
+        val ahead = built.firstOrNull { it.level >= s.level }
+        return course.chapters.firstOrNull { it.id == s.half }
+            ?: own.firstOrNull()?.takeIf { s.lessons % 3 == 1 || ahead == null }
+            ?: ahead
+            ?: built.maxByOrNull { it.level }
+    }
 
     private fun open(s: LangState) = course.chapters.filter { it.id !in s.done && (s.heritage || !it.home) }
 
@@ -364,7 +392,7 @@ class Placement(
         // The question that would split the remaining doubt most evenly.
         val level = Level.entries.filter { it <= course.top }
             .minBy { l -> abs(belief.drop(l.ordinal + 1).sum() - 0.5f) }
-        val (c, p) = course.at(level).filter { heritage || !it.home }.flatMap { c -> c.phrases.map { c to it } }.filter { it.second.id !in asked }.random(rng)
+        val (c, p) = course.at(level).filter { !it.personal && (heritage || !it.home) }.flatMap { c -> c.phrases.map { c to it } }.filter { it.second.id !in asked }.random(rng)
         asked += p.id
         // Fluent speakers can guess any meaning, so test forms: choose one, or spell one they hear.
         // Hearing it matters, because they know too many good words for a bare gap.
