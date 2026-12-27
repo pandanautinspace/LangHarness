@@ -1,0 +1,363 @@
+// Format: see README.md, "Adding chapters". An apostrophe after a vowel marks Russian stress.
+## letters | A1 | type | The letters that lie to you
+? You can already read a third of the Russian alphabet. Another handful is trying to trick you.
+= Honest letters | А, К, М, О, Т look and sound about like you'd expect. | [кот] > [а'том] | cat; atom
+= False friends | В is v, Н is n, Р is a rolled r, С is s, У is oo, Х is a breathy h. Read РЕСТОРАН with that in mind. | [Р]ЕСТО[Р]А'[Н] | restaurant
+= Unstressed о is lazy | Only a stressed о says oh. Elsewhere it relaxes toward a. | М[о]сква' > м[о']ре | Moscow (maskva); sea (morye)
+- Э'то [рестора'н]. | This is a restaurant.
+- Где [метро']? | Where is the metro?
+- Вот мой [па'спорт]. | Here is my passport.
+- Э'то не [вода']. | This is not water.
+- [Спаси'бо], всё хорошо'. | Thank you, everything's fine.
+@ A: Э'то рестора'н? | Is this a restaurant?
+@ B: Нет, э'то апте'ка. | No, this is a pharmacy.
+@ A: А где рестора'н? | And where is the restaurant?
+@ B: Вот он, спра'ва. | There it is, on the right.
+Q Where is the restaurant? | On the right | On the left | Inside the pharmacy
+
+## hello | A1 | people | Be healthy: saying hello
+? The Russian word for hello is literally a wish for your health.
+= A swallowed letter | Здравствуйте has a silent в near the start. Say zdrast-vuy-tye. | Здра'[в]ствуйте > [Здра'сте] | Hello; the quick spoken version
+= Two ways to say you | Ты is for people you're close to. Вы is for strangers, elders and groups. | Как [ты]? > Как [вы]? | How are you?
+- [Здра'вствуйте], меня' зову'т А'нна. | Hello, my name is Anna.
+- Как [дела']? | How are things?
+- Спаси'бо, [хорошо']. | Fine, thank you.
+- О'чень [прия'тно]. | Very nice to meet you.
+- До [свида'ния], до за'втра! | Goodbye, see you tomorrow!
+@ A: Приве'т! Как дела'? | Hi! How are things?
+@ B: Норма'льно. А у тебя'? | Fine. And you?
+@ A: То'же хорошо'. Э'то моя' сестра', Ма'ша. | Also good. This is my sister, Masha.
+@ B: О'чень прия'тно, Ма'ша! | Very nice to meet you, Masha!
+Q Who is Masha? | The speaker's sister | A neighbour | A teacher
+
+## no-is | A1 | house | The verb Russian doesn't need
+? "I student. He doctor. This my house." In Russian, that's perfect grammar.
+= No am, is, are | In the present, to be simply disappears. | Я [+] студе'нт. > Я студе'нт. | I am a student.
+= No a, no the | There are no articles either. Context decides. | Э'то [дом]. | This is a house. This is the house.
+= At me there is | To say I have, Russian says at me there is. | [У меня' есть] брат. | I have a brother.
+- Э'то мой [дом]. | This is my house.
+- У меня' [есть] брат. | I have a brother.
+- Он [врач], а она' студе'нтка. | He is a doctor, and she is a student.
+- У вас есть [ме'сто]? | Do you have a seat free?
+- Мы [до'ма]. | We are at home.
+@ A: Кто э'то на фо'то? | Who is this in the photo?
+@ B: Э'то мой брат. Он врач. | This is my brother. He's a doctor.
+@ A: А у него' есть де'ти? | And does he have children?
+@ B: Да, сын и дочь. | Yes, a son and a daughter.
+Q What does the brother do? | He is a doctor | He is a student | He is a driver
+
+## cafe | A1 | cup | Give me, please
+? In Russian you can bark an order politely. The secret is one word.
+= Commands are fine | Дайте means give. With пожалуйста, it's normal, friendly café Russian. | [Да'йте] чай. > Да'йте чай, [пожа'луйста]. | Give me a tea, please.
+= The thing you want changes | A feminine noun ending in а turns to у when it's the thing you want, see or take. | вод[а'] > Да'йте во'д[у] | water; give me water
+- Мо'жно [меню'], пожа'луйста? | Could I have the menu, please?
+- Да'йте, пожа'луйста, [во'ду]. | Give me some water, please.
+- [Ско'лько] э'то сто'ит? | How much does this cost?
+- Я [хочу'] чай с лимо'ном. | I want tea with lemon.
+- [Счёт], пожа'луйста. | The bill, please.
+@ A: Здра'вствуйте, что вы хоти'те? | Hello, what would you like?
+@ B: Мо'жно чай с лимо'ном и суп? | Could I have tea with lemon and soup?
+@ A: Су'па, к сожале'нию, нет. | Unfortunately there's no soup.
+@ B: Тогда' то'лько чай. | Then just the tea.
+Q What does the customer end up ordering? | Only tea | Tea and soup | Only soup
+
+## where | A1 | signpost | In the city, to the city
+? English uses in and to. Russian also changes the ending of the city.
+= Being somewhere | After в (in) or на (on, at), a place where you are takes е. | Москва' > в Москв[е'] | Moscow; in Moscow
+= Going somewhere | Same little word, different ending: now it's a destination. | в Москв[е'] > в Москв[у'] | in Moscow; to Moscow
+- Я [живу'] в Москве'. | I live in Moscow.
+- Мы [идём] в теа'тр. | We are going to the theatre.
+- Она' [рабо'тает] в шко'ле. | She works at a school.
+- Как [пройти'] к метро'? | How do I get to the metro?
+- Магази'н [напро'тив]. | The shop is opposite.
+@ A: Извини'те, где музе'й? | Excuse me, where is the museum?
+@ B: Иди'те пря'мо, пото'м нале'во. | Go straight, then left.
+@ A: Э'то далеко'? | Is it far?
+@ B: Нет, пять мину'т пешко'м. | No, five minutes on foot.
+Q How far is the museum? | Five minutes on foot | Five stops by metro | An hour away
+
+## need-like | A1 | market | It is pleasing to me
+? Russians don't exactly like things. Things are pleasing to them.
+= Me becomes to me | With liking and needing, the person takes the to-me form: мне, тебе, ему, ей. | [Я] люблю' чай. > [Мне] нра'вится чай. | I love tea. I like tea.
+= Need works the same way | Мне нужно plus a verb: I need to. | [Мне ну'жно] рабо'тать. | I need to work.
+- Мне [нра'вится] э'тот го'род. | I like this city.
+- Мне [ну'жно] купи'ть хлеб. | I need to buy bread.
+- Тебе' [хо'лодно]? | Are you cold?
+- Да'йте кило' [я'блок], пожа'луйста. | Give me a kilo of apples, please.
+- Э'то сли'шком [до'рого]. | That's too expensive.
+@ A: Вам нра'вятся э'ти я'блоки? | Do you like these apples?
+@ B: Да, но э'то до'рого. | Yes, but that's expensive.
+@ A: Хорошо', сто рубле'й за кило'. | All right, a hundred roubles a kilo.
+@ B: Отли'чно, да'йте два. | Great, give me two.
+Q How many kilos does the customer buy? | Two | One | A hundred
+
+## past | A2 | book | The simplest past in Europe
+? The Russian past tense has one set of endings for I, you and he. The catch: it checks your gender.
+= Drop ть, add л | Take the infinitive, swap ть for л. Done. | чита'[ть] > чита'[л] | to read; (he) was reading
+= Gender, not person | Л for a man, ла for a woman, ло for neuter, ли for several people. | он чита'[л] > она' чита'[ла] > они' чита'[ли] | he read; she read; they read
+- Вчера' мы [смотре'ли] фильм. | Yesterday we watched a film.
+- Она' [забы'ла] ключи' до'ма. | She forgot the keys at home.
+- Где вы [бы'ли] у'тром? | Where were you this morning?
+- Он ничего' не [сказа'л]. | He didn't say anything.
+- Вчера' [шёл] дождь. | It rained yesterday.
+@ A: Что вы де'лали в суббо'ту? | What did you do on Saturday?
+@ B: Мы е'здили на да'чу. | We went to the dacha.
+@ A: Пого'да была' хоро'шая? | Was the weather good?
+@ B: Нет, весь день шёл дождь. | No, it rained all day.
+Q How was the weather? | It rained all day | It was sunny | It snowed
+
+## aspect | A2 | window | Every verb comes in twos
+? A Russian verb asks one question English ignores: did you finish?
+= Process or result | The imperfective watches the action. The perfective reports it done. | Он [писа'л] письмо'. > Он [написа'л] письмо'. | He was writing a letter. He wrote it (finished).
+= Habits stay imperfective | Every day, often, usually: use the process verb. | Она' ча'сто [покупа'ет] цветы'. > Она' [купи'ла] цветы'. | She often buys flowers. She bought flowers.
+- Он уже' [написа'л] письмо'. | He has already written the letter.
+- Я обы'чно [встаю'] в семь. | I usually get up at seven.
+- Мы до'лго [жда'ли] авто'бус. | We waited a long time for the bus.
+- Она' [купи'ла] но'вую маши'ну. | She bought a new car.
+- Ты уже' всё [сде'лал]? | Have you done everything already? (to a man)
+@ A: Ты прочита'л кни'гу? | Have you finished the book?
+@ B: Чита'л, но не прочита'л. | I was reading it, but I didn't finish.
+@ A: Почему'? | Why?
+@ B: Она' о'чень ску'чная. | It's very boring.
+Q What happened with the book? | It was started but not finished | It was finished | It was never opened
+
+## motion | A2 | train | There and back again
+? Russian has no plain verb for go. It wants to know how, and whether you came back.
+= Foot or wheels | Идти is on foot. Ехать is by vehicle. | Я [иду'] в магази'н. > Я [е'ду] в Петербу'рг. | I'm walking to the shop. I'm travelling to Petersburg.
+= One way or round trip | Идти and ехать point one way, now. Ходить and ездить are repeated or there and back. | Сейча'с я [е'ду]. > Я ча'сто [е'зжу]. | I'm on my way now. I often go.
+- Я [е'ду] на рабо'ту на метро'. | I'm going to work by metro.
+- Ле'том мы [е'здили] на мо'ре. | In the summer we went to the seaside.
+- Она' ка'ждый день [хо'дит] в спортза'л. | She goes to the gym every day.
+- Во ско'лько [отправля'ется] по'езд? | What time does the train leave?
+- Мы [прие'хали] вчера' ве'чером. | We arrived last night.
+@ A: Куда' ты е'дешь? | Where are you going?
+@ B: На вокза'л. По'езд в шесть. | To the station. The train is at six.
+@ A: Ты ча'сто е'здишь в Каза'нь? | Do you often go to Kazan?
+@ B: Да, там живёт моя' ма'ма. | Yes, my mum lives there.
+Q Why does the friend go to Kazan? | Their mother lives there | For work | For a holiday
+
+## none-of | A2 | gift | The case of missing things
+? In Russian, when something isn't there, its ending changes.
+= Нет bends the noun | After нет (there isn't), the noun takes the genitive. | У меня' есть вре'м[я]. > У меня' нет вре'м[ени]. | I have time. I have no time.
+= The same ending means of | Genitive also shows whose something is. | брат + А'нн[а] > брат А'нн[ы] | Anna's brother
+- У меня' нет [вре'мени]. | I don't have time.
+- Э'то маши'на [бра'та]. | This is my brother's car.
+- Здесь мно'го [люде'й]. | There are many people here.
+- У нас нет [биле'тов]. | We don't have tickets.
+- Э'то пода'рок для [ма'мы]. | This is a present for Mum.
+@ A: У тебя' есть вре'мя сего'дня? | Do you have time today?
+@ B: Сего'дня нет. А что? | Not today. Why?
+@ A: Ну'жно купи'ть пода'рок для сестры'. | I need to buy a present for my sister.
+@ B: Дава'й за'втра по'сле рабо'ты. | Let's do it tomorrow after work.
+Q When will they go shopping? | Tomorrow after work | Today | At the weekend
+
+## with | A2 | gift | Tea with lemon, me with you
+? One ending covers both with a friend and by hammer.
+= Together with | After с, nouns take ом for masculine and ой for feminine. | друг > с дру'г[ом] | friend; with a friend
+= By means of | Drop the с, and the same ending means using it. | ру'чка > писа'ть ру'чк[ой] | pen; to write with a pen
+- Я живу' с [дру'гом]. | I live with a friend.
+- Ко'фе с [молоко'м], пожа'луйста. | Coffee with milk, please.
+- Он [рабо'тает] инжене'ром. | He works as an engineer.
+- Пойдём с [на'ми]! | Come with us!
+- Я [занима'юсь] му'зыкой. | I do music.
+@ A: С кем ты говори'ла? | Who were you talking to?
+@ B: С сосе'дом. Он рабо'тает по'варом. | With the neighbour. He works as a cook.
+@ A: И что он гото'вит? | And what does he cook?
+@ B: Сего'дня пироги' с капу'стой! | Today, cabbage pies!
+Q What is the neighbour's job? | A cook | An engineer | A musician
+
+## health | A2 | heart | At me hurts the head
+? The Russian for "I have a headache" has no I in it at all.
+= The part does the hurting | У меня sets the scene. The body part is the subject. | У меня' боли'т [голова']. | I have a headache.
+= One or many | Болит for one thing, болят for several. | боли'[т] голова' > бол[я'т] глаза' | my head hurts; my eyes hurt
+- У меня' [боли'т] голова'. | I have a headache.
+- Я пло'хо себя' [чу'вствую]. | I feel unwell.
+- Вам ну'жно бо'льше [отдыха'ть]. | You need to rest more.
+- [Принима'йте] лека'рство два ра'за в день. | Take the medicine twice a day.
+- [Выздора'вливай] скоре'е! | Get well soon!
+@ A: На что жа'луетесь? | What seems to be the trouble?
+@ B: У меня' боли'т го'рло и температу'ра. | I have a sore throat and a temperature.
+@ A: Давно'? | For long?
+@ B: Уже' три дня. | Three days already.
+Q How long has the patient been ill? | Three days | A week | Since this morning
+
+## future | B1 | skyline | Two futures
+? In Russian, you can't promise to do something without saying whether you'll finish.
+= Будет plus process | For ongoing or repeated future, use буду plus an imperfective infinitive. | Я [бу'ду чита'ть]. | I'll be reading.
+= The perfective future | A perfective verb with present endings is already future. | Я [прочита'ю] э'то за'втра. | I'll read (and finish) it tomorrow.
+- За'втра я [бу'ду] рабо'тать до'ма. | Tomorrow I'll be working from home.
+- Я [позвоню'] тебе' ве'чером. | I'll call you this evening.
+- Мы [вернёмся] че'рез неде'лю. | We'll be back in a week.
+- Когда' ты [зако'нчишь] прое'кт? | When will you finish the project?
+- Всё [бу'дет] хорошо'. | Everything will be fine.
+@ A: Что ты бу'дешь де'лать ле'том? | What will you be doing in the summer?
+@ B: Бу'ду учи'ть испа'нский. | I'll be learning Spanish.
+@ A: И вы'учишь за ле'то? | And will you master it over the summer?
+@ B: Нет, но начну' говори'ть. | No, but I'll start speaking.
+Q What is the realistic goal? | To start speaking | To master Spanish | To travel to Spain
+
+## if | B1 | bridge | One word for would
+? English has would, could, should have. Russian has бы.
+= Past plus бы | Use the past tense, add бы, and reality switches off. | Мы [пошли']. > Мы [пошли' бы]. | We went. We would go.
+= Both halves | In an unreal condition, бы appears on both sides. | [Е'сли бы] бы'ло вре'мя, мы [пошли' бы]. | If there were time, we would go.
+- Е'сли [бы] я знал, я бы сказа'л. | If I knew, I would say. (a man)
+- Мне [хоте'лось] бы поговори'ть с ва'ми. | I would like to talk to you.
+- На твоём [ме'сте] я бы согласи'лся. | In your place I would agree. (a man)
+- Е'сли за'втра бу'дет дождь, мы [оста'немся] до'ма. | If it rains tomorrow, we'll stay at home.
+- Ты не [мог] бы мне помо'чь? | Could you help me? (to a man)
+@ A: Мне предложи'ли рабо'ту в Берли'не. | I've been offered a job in Berlin.
+@ B: На твоём ме'сте я бы пое'хал. | In your place I'd go.
+@ A: Е'сли бы не язы'к, я бы не ду'мал. | If it weren't for the language, I wouldn't think twice.
+@ B: Язы'к мо'жно вы'учить. | A language can be learned.
+Q What is the worry about the job? | The language | The pay | The distance
+
+## which | B1 | letter | The word который
+? One Russian word does the work of who, which and that. It just keeps changing clothes.
+= It copies gender | Который matches the noun it points back to. | челове'к, [кото'рый] > же'нщина, [кото'рая] | the man who; the woman who
+= But takes its own case | Its ending comes from its job inside the clause. | го'род, [в кото'ром] я живу' | the city I live in
+- Э'то дом, в [кото'ром] я вы'рос. | This is the house I grew up in. (a man)
+- Же'нщина, [кото'рая] звони'ла, не оста'вила но'мер. | The woman who called didn't leave a number.
+- Вот кни'га, о кото'рой я [говори'л]. | Here's the book I was talking about. (a man)
+- Я не зна'ю, [где] он рабо'тает. | I don't know where he works.
+- Всё, что ну'жно, уже' [гото'во]. | Everything that's needed is ready.
+@ A: Кто э'тот челове'к, кото'рый стои'т у окна'? | Who is that man standing by the window?
+@ B: Э'то худо'жник, с кото'рым я рабо'таю. | That's the artist I work with.
+@ A: Тот, чья вы'ставка сейча'с в музе'е? | The one whose exhibition is at the museum now?
+@ B: Да, хо'чешь познако'миться? | Yes, do you want to meet him?
+Q Who is the man by the window? | An artist | A museum guard | The speaker's brother
+
+## prefixes | B1 | train | Prefixes that steer
+? Learn eight prefixes and one verb becomes nine.
+= Arrive, leave, enter, exit | Attach a direction to the verb of motion. | [при]е'хать > [у]е'хать | to arrive; to leave
+= Across, through, up to | The prefix often repeats the idea of the preposition that follows it. | [пере]йти' че'рез у'лицу > [до]йти' до угла' | to cross the street; to reach the corner
+- Он [ушёл] де'сять мину'т наза'д. | He left ten minutes ago.
+- [Перейди'те] у'лицу и поверни'те напра'во. | Cross the street and turn right.
+- Она' [вы'шла] из до'ма ра'но. | She left the house early.
+- Когда' мы [дойдём] до реки', отдохнём. | When we reach the river, we'll rest.
+- [Заходи'] к нам ве'чером! | Drop by our place this evening!
+@ A: Ива'н ещё в о'фисе? | Is Ivan still in the office?
+@ B: Нет, он то'лько что вы'шел. | No, he has just stepped out.
+@ A: Он вернётся? | Will he be back?
+@ B: Да, он пошёл за ко'фе. | Yes, he went to get coffee.
+Q Where is Ivan? | Getting coffee | At home | In a meeting
+
+## reported | B1 | phone | He said that he is ill
+? Good news: Russian gossip needs no tense gymnastics.
+= Keep the original tense | Report what was said in the tense it was said. | «Я [бо'лен]». > Он сказа'л, что он [бо'лен]. | He said (that) he was ill.
+= Asking whether | For yes or no questions, put the key word first, then ли. | Он до'ма? > Я не зна'ю, [до'ма ли] он. | I don't know whether he's at home.
+= Wanting someone to act | Use чтобы plus the past tense. | Я хочу', [что'бы] ты [пришёл]. | I want you to come.
+- Он сказа'л, что [придёт] по'зже. | He said he would come later.
+- Я хочу', [что'бы] ты знал пра'вду. | I want you to know the truth. (to a man)
+- Она' [спроси'ла], свобо'ден ли я. | She asked whether I was free. (a man)
+- [Говоря'т], что зима' бу'дет холо'дной. | They say the winter will be cold.
+- Он [попроси'л], что'бы мы подожда'ли. | He asked us to wait.
+@ A: Что сказа'ла О'льга? | What did Olga say?
+@ B: Что по'езд опа'здывает на час. | That the train is an hour late.
+@ A: Она' хо'чет, что'бы мы её встре'тили? | Does she want us to meet her?
+@ B: Нет, она' возьмёт такси'. | No, she'll take a taxi.
+Q How will Olga get home? | By taxi | On foot | Her friends will fetch her
+
+## work | B1 | desk | Dear colleagues
+? In Russian work emails, a person's name often comes with their father's.
+= Name plus patronymic | In formal settings, first name plus patronymic is the respectful address. | Уважа'емая [А'нна Серге'евна]! | Dear Anna Sergeyevna,
+= Polite requests | Не могли бы вы is the polite could you. | Пришли'те отчёт. > [Не могли' бы вы] присла'ть отчёт? | Could you send the report?
+- Не [могли'] бы вы присла'ть отчёт? | Could you send the report?
+- [Встре'ча] перено'сится на понеде'льник. | The meeting is moved to Monday.
+- Благодарю' за [бы'стрый] отве'т. | Thank you for the quick reply.
+- Во [вложе'нии] вы найдёте догово'р. | You'll find the contract attached.
+- С [уваже'нием], Мари'на Петро'ва. | Yours respectfully, Marina Petrova.
+@ A: Вы получи'ли моё письмо'? | Did you get my email?
+@ B: Да, но там не' было вложе'ния. | Yes, but there was no attachment.
+@ A: Извини'те, сейча'с отпра'влю ещё раз. | Sorry, I'll send it again now.
+@ B: Спаси'бо, отве'чу до обе'да. | Thank you, I'll reply before lunch.
+Q What was wrong with the email? | It had no attachment | It arrived too late | It had the wrong date
+
+## participles | B2 | paper | Verbs dressed as adjectives
+? Open a Russian newspaper and half the adjectives turn out to be verbs in disguise.
+= Doing | The ending ющий or ащий turns who does into one word. | челове'к, кото'рый [чита'ет] > [чита'ющий] челове'к | a person who is reading
+= Done | Passive participles describe the result: written, opened, closed. | Дверь [закры'та]. > [закры'тая] дверь | The door is closed; a closed door
+- Магази'н уже' [закры'т]. | The shop is already closed.
+- Все [уча'ствующие] полу'чат пода'рки. | All those taking part will get presents.
+- Письмо' [напи'сано] от руки'. | The letter is written by hand.
+- Реше'ние ещё не [при'нято]. | The decision hasn't been made yet.
+- Пробле'ма, [возни'кшая] вчера', уже' решена'. | The problem that arose yesterday is already solved.
+@ A: Библиоте'ка откры'та? | Is the library open?
+@ B: Нет, она' закры'та на ремо'нт. | No, it's closed for renovation.
+@ A: Когда' рабо'ты бу'дут зако'нчены? | When will the work be finished?
+@ B: Обеща'ют к сентябрю'. | They promise by September.
+Q Why is the library closed? | For renovation | For a holiday | For lack of money
+
+## while-doing | B2 | river | While walking, having said
+? One little ending folds a whole clause into a single word.
+= While doing | Imperfective stem plus я: two actions at once, same person. | Он чита'ет и [улыба'ется]. > Он чита'ет, [улыба'ясь]. | He reads, smiling.
+= Having done | Perfective stem plus в: first one, then the other. | [Прочита'в] письмо', она' запла'кала. | Having read the letter, she began to cry.
+- [Возвраща'ясь] домо'й, он встре'тил дру'га. | On his way home he met a friend.
+- [Закры'в] дверь, она' вздохну'ла. | Having closed the door, she sighed.
+- Он отве'тил, не [ду'мая]. | He answered without thinking.
+- Че'стно [говоря'], мне всё равно'. | To be honest, I don't care.
+- [Су'дя] по всему', они' не приду'т. | By all appearances, they won't come.
+@ A: Как прошло' собра'ние? | How did the meeting go?
+@ B: Че'стно говоря', ску'чно. | To be honest, it was boring.
+@ A: Дире'ктор вы'ступил? | Did the director speak?
+@ B: Да, и ушёл, не отве'тив на вопро'сы. | Yes, and left without answering the questions.
+Q What did the director avoid? | Answering questions | Speaking at all | Attending
+
+## argue | B2 | scales | On the one hand
+? To disagree well in Russian, admit something first.
+= Two hands | С одной стороны... с другой стороны builds the whole argument for you. | [С одно'й стороны'], до'рого. > [С друго'й стороны'], надёжно. | On the one hand, expensive. On the other, reliable.
+= Although, however | Хотя joins two facts in tension. Однако opens the counterattack. | [Хотя'] он прав, я не согла'сен. | Although he's right, I don't agree.
+- С одно'й [стороны'], э'то до'рого. | On the one hand, it's expensive.
+- [Хотя'] бы'ло по'здно, никто' не ушёл. | Although it was late, nobody left.
+- Де'ло не в [деньга'х]. | It's not about the money.
+- Я [сомнева'юсь], что э'то помо'жет. | I doubt that it will help.
+- Мо'жет быть, вы [пра'вы]. | Perhaps you're right.
+@ A: По-мо'ему, рабо'тать из до'ма лу'чше. | In my opinion, working from home is better.
+@ B: С одно'й стороны', да. Но мне не хвата'ет обще'ния. | On the one hand, yes. But I miss the company.
+@ A: Зато' не тра'тишь два часа' на доро'гу. | On the other hand, you don't spend two hours commuting.
+@ B: Не спо'рю, э'то большо'й плюс. | No argument, that's a big plus.
+Q What does the second speaker miss? | Being around people | A short commute | A higher salary
+
+## spoken | B2 | people | Да нет, наверное
+? "Yes no probably" is a real Russian answer. It means: probably not.
+= Particles carry the mood | Же insists, ведь appeals to what we both know, ну stalls for time. | Я сказа'л. > Я [же] сказа'л! | I said so. I told you!
+= Yes no | In да нет, the да is a softener, not a yes. | [Да] нет, наве'рное. | Probably not, I suppose.
+- Да нет, [наве'рное]. | No, probably not.
+- Я [же] тебе' говори'л! | I told you so! (a man)
+- Ты [ведь] зна'ешь его'. | You know him, after all.
+- Мне [лень] гото'вить. | I can't be bothered to cook.
+- Да [ла'дно], не мо'жет быть! | Come on, that can't be true!
+@ A: Пойдёшь на вечери'нку? | Are you going to the party?
+@ B: Да нет, наве'рное. Лень. | Probably not. Can't be bothered.
+@ A: Ну пойдём, ве'село же бу'дет! | Come on, it'll be fun!
+@ B: Ла'дно, уговори'л. | All right, you've talked me into it.
+Q What is the final decision? | To go to the party | To stay at home | To decide later
+
+## shades | B2 | mask | Little endings, big feelings
+? Russian can shrink almost any noun, and the shrinking is rarely about size.
+= Warmth in a suffix | Diminutives add affection, or simply make a request softer. | чай > [чаёк] | tea; a nice little cup of tea
+= Barely, almost | Чуть не plus a perfective past means nearly did. | Он [упа'л]. > Он [чуть не] упа'л. | He fell. He nearly fell.
+- Он [чуть] не опозда'л на по'езд. | He nearly missed the train.
+- Подожди'те [мину'точку], пожа'луйста. | Wait just a moment, please.
+- Она' [вро'де] бы согла'сна. | She seems to agree.
+- Мне [удало'сь] купи'ть биле'ты. | I managed to buy tickets.
+- Как бы я ни [стара'лся], не получа'ется. | However hard I try, it doesn't work. (a man)
+@ A: Ну как, успе'ли на по'езд? | So, did you make the train?
+@ B: Чуть не опозда'ли! | We nearly missed it!
+@ A: Что случи'лось? | What happened?
+@ B: Такси' застря'ло в про'бке. | The taxi got stuck in traffic.
+Q Did they catch the train? | Yes, just barely | No, they missed it | No, it was cancelled
+
+## idioms | B2 | moon | Noodles on your ears
+? In Russian, a liar hangs noodles on your ears.
+= Pictures frozen in words | See the picture first. The meaning follows it. | ве'шать [лапшу'] на' уши | to pull someone's leg (to hang noodles on the ears)
+= Animals with opinions | Bears, dogs and flies do a lot of talking in Russian idioms. | де'лать из му'хи [слона'] | to make a mountain out of a molehill (an elephant out of a fly)
+- Не ве'шай мне [лапшу'] на' уши. | Don't try to fool me.
+- Ты де'лаешь из му'хи [слона']. | You're making a mountain out of a molehill.
+- Я в э'том [соба'ку] съел. | I'm an old hand at this. (a man)
+- Рабо'тать [спустя'] рукава'. | To work carelessly.
+- Э'то [ка'пля] в мо'ре. | That's a drop in the ocean.
+@ A: Он говори'т, что знако'м с президе'нтом. | He says he knows the president.
+@ B: Он тебе' лапшу' на' уши ве'шает. | He's pulling your leg.
+@ A: Ты уве'рен? | Are you sure?
+@ B: Я в таки'х исто'риях соба'ку съел. | I'm an old hand at stories like that.
+Q What does the friend think of the story? | It is a lie | It is impressive | It is a secret

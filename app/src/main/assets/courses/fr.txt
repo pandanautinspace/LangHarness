@@ -1,0 +1,521 @@
+// Format: see README.md, "Adding chapters".
+## hello | A1 | people | Bonjour opens every door
+? In France, skipping one word can make a whole shop go cold.
+= The password | Say bonjour before you ask for anything, even directions. Without it, a question sounds like an order. | Où est la gare ? > [Bonjour,] où est la gare ? | Hello, where is the station?
+= Two ways to say you | Tu is for friends, family and children. Vous is for everyone else, and for any group. | Comment [vas-tu] ? > Comment [allez-vous] ? | How are you?
+- Bonjour, je [m'appelle] Camille. | Hello, my name is Camille.
+- [Comment] allez-vous ? | How are you? (polite)
+- Je vais [bien], merci. | I'm well, thank you.
+- [Enchanté], moi c'est Paul. | Nice to meet you, I'm Paul.
+- Bonne [journée] et à bientôt ! | Have a good day and see you soon!
+@ A: Bonjour, madame. Comment allez-vous ? | Hello, ma'am. How are you?
+@ B: Très bien, merci. Et vous ? | Very well, thank you. And you?
+@ A: Ça va. Je m'appelle Hugo, je suis le voisin. | I'm fine. My name is Hugo, I'm the neighbour.
+@ B: Enchantée, Hugo. Bonne journée ! | Nice to meet you, Hugo. Have a good day!
+Q Who is Hugo? | The neighbour | The shopkeeper | A waiter
+
+## cafe | A1 | cup | Ordering without demanding
+? "Je veux un café" is correct French. It also sounds like a toddler.
+= Soften the verb | Je veux means I want. Je voudrais means I would like. One small change makes it polite. | Je [veux] un café. > Je [voudrais] un café. | I would like a coffee.
+= Every noun picks a side | Nouns are masculine or feminine. Learn the little word along with the noun, as if they were one word. | [un] café, [un] thé > [une] eau, [une] bière | a coffee, a tea; a water, a beer
+- Je [voudrais] un café, s'il vous plaît. | I would like a coffee, please.
+- Une [carafe] d'eau, s'il vous plaît. | A jug of tap water, please.
+- Je [prends] un croissant aussi. | I'll have a croissant too.
+- C'est [combien] ? | How much is it?
+- L'[addition], s'il vous plaît. | The bill, please.
+@ A: Bonjour, vous désirez ? | Hello, what would you like?
+@ B: Je voudrais un thé, s'il vous plaît. | I would like a tea, please.
+@ A: Et avec ceci ? | Anything else?
+@ B: Un croissant, et c'est tout. Merci. | A croissant, and that's all. Thank you.
+Q What does the customer order? | Tea and a croissant | Coffee and a croissant | Only a tea
+
+## etre-avoir | A1 | house | To be, to have, to be hungry
+? French people do not say they are hungry. They say they have it.
+= Two verbs do most of the work | Être is to be. Avoir is to have. Nearly every sentence leans on one of them. | Je [suis] à la maison. > J'[ai] une maison. | I am at home. I have a house.
+= Feelings you have | Hunger, thirst, cold and age are things you have, not things you are. | Je [suis] fatigué. > J'[ai] faim. J'[ai] trente ans. | I'm tired. I'm hungry. I'm thirty.
+- J'ai [faim], on mange ? | I'm hungry, shall we eat?
+- Elle a [trente] ans. | She is thirty years old.
+- Nous [sommes] à la maison. | We are at home.
+- Il [fait] froid ici. | It's cold here.
+- Tu as [raison], c'est loin. | You're right, it's far.
+@ A: Tu es où ? | Where are you?
+@ B: Je suis à la maison. J'ai froid et j'ai faim ! | I'm at home. I'm cold and hungry!
+@ A: J'ai de la soupe. Tu viens ? | I have some soup. Are you coming?
+@ B: Oui, j'arrive ! | Yes, I'm on my way!
+Q Why does the friend say yes? | They are cold and hungry | They are lost | They are bored
+
+## questions | A1 | signpost | Three ways to ask
+? You can turn any statement into a question by raising your eyebrows.
+= Just lift your voice | In everyday speech, keep the sentence and let the end rise. | Tu habites ici. > Tu habites ici [?] | You live here. Do you live here?
+= Add a flag | Est-ce que at the front announces a question. The rest of the sentence stays put. | Tu habites ici. > [Est-ce que] tu habites ici ? | Do you live here?
+= Or flip it | Swap the verb and its subject. You'll meet this in writing and in polite speech. | Vous habitez ici. > [Habitez-vous] ici ? | Do you live here?
+- Est-ce que vous [parlez] anglais ? | Do you speak English?
+- Où [sont] les toilettes ? | Where are the toilets?
+- C'est [loin] d'ici ? | Is it far from here?
+- Vous pouvez [répéter], s'il vous plaît ? | Can you repeat, please?
+- Je ne [comprends] pas. | I don't understand.
+@ A: Pardon, est-ce que la gare est loin ? | Excuse me, is the station far?
+@ B: Non, c'est à dix minutes à pied. | No, it's ten minutes on foot.
+@ A: C'est tout droit ? | Is it straight ahead?
+@ B: Oui, puis à gauche après le pont. | Yes, then left after the bridge.
+Q What do you do after the bridge? | Turn left | Turn right | Go straight on
+
+## going-to | A1 | clock | The easy future
+? You can talk about tomorrow with a verb you already know.
+= Aller plus a verb | Take the present of aller, then add any verb unchanged. It works like going to. | Je mange. > Je [vais] manger. | I'm eating. I'm going to eat.
+= Not wraps around | Negatives come in two halves that hug the conjugated verb. | Je vais dormir. > Je [ne] vais [pas] dormir. | I'm not going to sleep.
+- Je vais [travailler] demain. | I'm going to work tomorrow.
+- On va [prendre] le train. | We're going to take the train.
+- Il ne va pas [venir] ce soir. | He's not going to come tonight.
+- Qu'est-ce que tu vas [faire] ? | What are you going to do?
+- On se [retrouve] à huit heures. | We're meeting at eight o'clock.
+@ A: Qu'est-ce que tu vas faire samedi ? | What are you going to do on Saturday?
+@ B: Je vais voir ma sœur à Lyon. | I'm going to see my sister in Lyon.
+@ A: Tu vas prendre la voiture ? | Are you going to take the car?
+@ B: Non, le train. C'est plus rapide. | No, the train. It's faster.
+Q How is the speaker travelling? | By train | By car | By bus
+
+## some | A1 | market | Some bread, some milk, no sugar
+? English lets you say "I eat bread". French wants to know how much.
+= Du, de la, des | When you mean an unspecified amount, French says some, even where English says nothing. | le pain > Je mange [du] pain. | I eat bread.
+= Zero of it | After pas, all of them shrink to de. | J'ai [du] lait. > Je n'ai [pas de] lait. | I have milk. I don't have any milk.
+- Je voudrais [du] pain et du fromage. | I would like some bread and cheese.
+- Il n'y a [plus] de lait. | There's no more milk.
+- Un [kilo] de pommes, s'il vous plaît. | A kilo of apples, please.
+- Vous avez des [fraises] ? | Do you have strawberries?
+- C'est [trop] cher pour moi. | It's too expensive for me.
+@ A: Bonjour, vous avez des tomates ? | Hello, do you have tomatoes?
+@ B: Oui, elles sont très bonnes. Combien ? | Yes, they're very good. How many?
+@ A: Un kilo. Et du persil, s'il vous plaît. | One kilo. And some parsley, please.
+@ B: Ah, désolé, il n'y a plus de persil. | Ah, sorry, there's no more parsley.
+Q What has the stall run out of? | Parsley | Tomatoes | Apples
+
+## past | A2 | book | Two pieces make a past
+? French builds its everyday past out of the present.
+= Have plus done | Take avoir in the present, add a past participle. That covers both I ate and I have eaten. | Je mange. > J'[ai mangé]. | I eat. I ate.
+= A few verbs use être | Going, coming, arriving, leaving, staying: these mostly take être, and the ending agrees. | Il [est] parti. > Elle [est] parti[e]. | He left. She left.
+- Hier, j'ai [vu] un bon film. | Yesterday I saw a good film.
+- Elle est [partie] ce matin. | She left this morning.
+- Nous avons [perdu] les clés. | We lost the keys.
+- Tu as déjà [mangé] ? | Have you eaten already?
+- Ils sont [arrivés] en retard. | They arrived late.
+@ A: Tu as passé un bon week-end ? | Did you have a good weekend?
+@ B: Oui, on est allés à la mer. | Yes, we went to the seaside.
+@ A: Vous avez nagé ? | Did you swim?
+@ B: Non, il a plu tout le temps ! | No, it rained the whole time!
+Q Why didn't they swim? | It rained | They arrived late | The sea was far
+
+## used-to | A2 | window | The past that lingers
+? One French past tense takes a snapshot. The other keeps filming.
+= Background and event | The imparfait sets the scene. The passé composé is what happened in it. | Il [pleuvait]. > Il pleuvait quand je [suis sorti]. | It was raining when I went out.
+= Used to | For habits and how things were, use the imparfait alone. | Je joue au foot. > Je [jouais] au foot. | I play football. I used to play football.
+- Quand j'étais [petit], je vivais ici. | When I was little, I lived here.
+- Il [pleuvait] quand je suis sorti. | It was raining when I went out.
+- On [allait] à la plage chaque été. | We used to go to the beach every summer.
+- Avant, il y [avait] un cinéma ici. | There used to be a cinema here.
+- Je [dormais] quand tu as appelé. | I was sleeping when you called.
+@ A: C'était comment, ton village ? | What was your village like?
+@ B: Il y avait une école et une boulangerie. | There was a school and a bakery.
+@ A: Et maintenant ? | And now?
+@ B: L'école a fermé, mais la boulangerie est toujours là. | The school closed, but the bakery is still there.
+Q What is still there? | The bakery | The school | The cinema
+
+## pronouns | A2 | gift | The little words that jump forward
+? In English, "it" waits its turn. In French, it cuts the queue.
+= Before the verb | Le, la and les replace a noun and move in front of the verb. | Je connais [Paul]. > Je [le] connais. | I know Paul. I know him.
+= To him, to her | Lui replaces à plus a person. It means both to him and to her. | Je parle [à Marie]. > Je [lui] parle. | I'm speaking to Marie. I'm speaking to her.
+- Je ne [la] connais pas. | I don't know her.
+- Tu peux [me] donner l'adresse ? | Can you give me the address?
+- Je [lui] ai écrit hier. | I wrote to him yesterday.
+- On les [invite] à dîner ? | Shall we invite them to dinner?
+- Je te le [rends] demain. | I'll give it back to you tomorrow.
+@ A: Tu as offert le livre à ta mère ? | Did you give your mother the book?
+@ B: Oui, je lui ai donné hier soir. | Yes, I gave it to her last night.
+@ A: Ça lui a plu ? | Did she like it?
+@ B: Elle l'avait déjà lu ! | She had already read it!
+Q What was the problem with the gift? | She had already read it | She didn't like it | It arrived late
+
+## y-en | A2 | train | Y and en: tiny, everywhere
+? Two of the most common words in French have one or two letters, and no English twin.
+= Y is there | Y replaces a place, or à plus a thing. | Je vais [à Paris]. > J'[y] vais. | I'm going to Paris. I'm going there.
+= En is of it | En replaces de plus a thing, and any counted quantity. | J'ai trois [enfants]. > J'[en] ai trois. | I have three children. I have three.
+- J'y [vais] tous les jours. | I go there every day.
+- Tu en [veux] un peu ? | Do you want a little of it?
+- Il n'y en a [plus]. | There's none left.
+- J'en ai [besoin] pour demain. | I need it for tomorrow.
+- On y [va] à pied ? | Shall we go there on foot?
+@ A: Tu connais Marseille ? | Do you know Marseille?
+@ B: Oui, j'y suis allé deux fois. | Yes, I've been there twice.
+@ A: Il reste des billets de train ? | Are there any train tickets left?
+@ B: Il en reste trois. On y va ? | There are three left. Shall we go?
+Q How many tickets are left? | Three | Two | None
+
+## compare | A2 | scales | Better, worse, as good as
+? "Plus" can mean more or no more. Often only the final s tells you which.
+= More, less, as | Wrap the adjective: plus, moins or aussi before it, que after it. | grand > [plus] grand [que] moi | taller than me
+= Good breaks the rule | Bon becomes meilleur, and bien becomes mieux. Meilleur describes things, mieux describes actions. | C'est [meilleur]. > Il chante [mieux]. | It's better. He sings better.
+- Le train est [plus] rapide que le bus. | The train is faster than the bus.
+- C'est le [meilleur] pain du quartier. | It's the best bread in the neighbourhood.
+- Elle parle [mieux] que moi. | She speaks better than me.
+- Il fait [moins] froid qu'hier. | It's less cold than yesterday.
+- J'aime [autant] le thé que le café. | I like tea as much as coffee.
+@ A: On prend lequel, le petit ou le grand ? | Which one shall we take, the small or the big one?
+@ B: Le petit est moins cher. | The small one is cheaper.
+@ A: Oui, mais le grand est plus confortable. | Yes, but the big one is more comfortable.
+@ B: Alors le grand. On va mieux dormir. | The big one, then. We'll sleep better.
+Q Why do they choose the big one? | It is more comfortable | It is cheaper | It is nearer
+
+## health | A2 | heart | Saying what hurts
+? In French, your head doesn't hurt. You have pain at it.
+= Avoir mal à | The pain is something you have, located at a body part. À melts into the article: au, à la, aux. | la tête > J'ai mal [à la] tête. | I have a headache.
+= Since still means now | With depuis, French stays in the present, because the thing is still true. | J'[ai] mal [depuis] hier. | It has been hurting since yesterday.
+- J'ai [mal] à la tête. | I have a headache.
+- Je tousse [depuis] trois jours. | I've been coughing for three days.
+- Il faut [prendre] ce médicament. | You need to take this medicine.
+- Je me sens [mieux] aujourd'hui. | I feel better today.
+- Vous devriez vous [reposer]. | You should rest.
+@ A: Qu'est-ce qui ne va pas ? | What's wrong?
+@ B: J'ai mal à la gorge depuis lundi. | My throat has been hurting since Monday.
+@ A: Vous avez de la fièvre ? | Do you have a fever?
+@ B: Non, mais je dors très mal. | No, but I'm sleeping very badly.
+Q Which symptom does the patient NOT have? | A fever | A sore throat | Bad sleep
+
+## future | B1 | skyline | The future with one word
+? The near future is a plan. The simple future is closer to a promise.
+= Endings on the infinitive | Keep the infinitive and add the endings. They look like avoir: ai, as, a. | parler > je parler[ai], tu parler[as] | I will speak, you will speak
+= Quand looks ahead too | After quand, English uses the present. French uses the future, logically. | Quand tu [arriveras], appelle-moi. | When you arrive, call me.
+- Je te [dirai] tout demain. | I'll tell you everything tomorrow.
+- Quand il [arrivera], on mangera. | When he arrives, we'll eat.
+- Ça [ira] mieux la semaine prochaine. | Things will be better next week.
+- Vous [aurez] une réponse avant vendredi. | You'll have an answer before Friday.
+- On [verra] bien ce qui se passe. | We'll see what happens.
+@ A: Tu crois que le projet sera prêt ? | Do you think the project will be ready?
+@ B: Si tout va bien, on finira jeudi. | If all goes well, we'll finish on Thursday.
+@ A: Et sinon ? | And otherwise?
+@ B: Sinon, il faudra travailler ce week-end. | Otherwise, we'll have to work this weekend.
+Q What happens if things go badly? | They work the weekend | They cancel the project | They finish on Thursday
+
+## if | B1 | bridge | If I were you
+? Politeness, advice and daydreams all share one verb form.
+= The unreal pair | Si takes the imparfait, the result takes the conditional. Never put the conditional right after si. | Si j'[avais] le temps, je [viendrais]. | If I had time, I would come.
+= Gentle advice | The conditional of devoir turns an order into a suggestion. | Tu [dois] partir. > Tu [devrais] partir. | You must leave. You should leave.
+- Si j'avais le temps, je [viendrais]. | If I had time, I would come.
+- À ta place, je [refuserais]. | If I were you, I would refuse.
+- Tu [devrais] lui en parler. | You should talk to him about it.
+- On [pourrait] se voir mardi ? | Could we meet on Tuesday?
+- J'[aimerais] apprendre à cuisiner. | I would like to learn to cook.
+@ A: On m'a proposé un poste à Bruxelles. | I've been offered a job in Brussels.
+@ B: À ta place, j'accepterais tout de suite. | If I were you, I'd accept right away.
+@ A: Si le salaire était meilleur, j'irais. | If the salary were better, I'd go.
+@ B: Tu devrais négocier, alors. | You should negotiate, then.
+Q What is holding the speaker back? | The salary | The city | The start date
+
+## who-that | B1 | letter | Qui, que, dont, où
+? One long sentence beats three short ones, if you have the right hinge.
+= Subject or object | Qui is the doer in its clause, so a verb follows. Que is the thing acted on, so a subject follows. | l'homme [qui] parle > l'homme [que] je vois | the man who is speaking; the man I see
+= Dont carries a de | When the verb needs de, as in parler de, use dont. | Je parle [de] ce film. > le film [dont] je parle | the film I'm talking about
+- C'est la ville [où] je suis né. | It's the city where I was born.
+- Le livre [que] tu m'as prêté est génial. | The book you lent me is brilliant.
+- C'est elle [qui] a trouvé la solution. | She's the one who found the solution.
+- Voilà le film [dont] je t'ai parlé. | Here's the film I told you about.
+- Prends ce [dont] tu as besoin. | Take what you need.
+@ A: Qui est la femme qui te saluait ? | Who's the woman who was waving at you?
+@ B: C'est la collègue dont je t'ai parlé. | It's the colleague I told you about.
+@ A: Celle que tu trouves un peu froide ? | The one you find a bit cold?
+@ B: Oui, mais c'est elle qui m'a aidé hier. | Yes, but she's the one who helped me yesterday.
+Q What did the colleague do yesterday? | Helped the speaker | Ignored the speaker | Left the company
+
+## subjunctive | B1 | mask | The mood of wanting
+? The subjunctive isn't a tense. It often marks a wish, a fear or a need, not a fact.
+= Fact or feeling | Je sais que states a fact. Je veux que presses on reality, so the verb changes shape. | Je sais que tu [viens]. > Je veux que tu [viennes]. | I know you're coming. I want you to come.
+= The big trigger | Il faut que is the one you'll use daily: it's necessary that. | Je pars. > Il faut que je [parte]. | I'm leaving. I have to leave.
+- Il faut que je [parte] maintenant. | I have to leave now.
+- Je veux que tu [sois] là. | I want you to be there.
+- Bien qu'il [soit] tard, je reste. | Although it's late, I'm staying.
+- J'ai peur qu'il [fasse] froid. | I'm afraid it will be cold.
+- Appelle avant qu'il [parte]. | Call before he leaves.
+@ A: Il faut que tu fasses les courses ce soir. | You need to do the shopping tonight.
+@ B: Je préfère que tu y ailles, j'ai une réunion. | I'd rather you went, I have a meeting.
+@ A: D'accord, mais il faut que tu prépares le dîner. | OK, but you have to make dinner.
+@ B: Ça marche, à condition que tu fasses la vaisselle ! | Deal, provided you do the washing-up!
+Q Who will go shopping? | The first speaker | The second speaker | Nobody
+
+## reported | B1 | phone | She said that he said
+? Gossip has its own grammar.
+= Step back one tense | When the reporting verb is past, the present slides into the imparfait. | « Je [suis] malade. » > Il a dit qu'il [était] malade. | He said he was ill.
+= Will becomes would | The future slides into the conditional. | « Je [viendrai]. » > Elle a dit qu'elle [viendrait]. | She said she would come.
+- Il m'a dit qu'il [était] malade. | He told me he was ill.
+- Elle a [promis] qu'elle viendrait. | She promised she would come.
+- Je lui ai [demandé] s'il était libre. | I asked him if he was free.
+- On m'a [conseillé] de réserver. | I was advised to book.
+- Il [paraît] qu'ils vont déménager. | Apparently they're going to move.
+@ A: Tu as eu Léa au téléphone ? | Did you speak to Léa on the phone?
+@ B: Oui, elle a dit qu'elle arriverait vers vingt heures. | Yes, she said she'd arrive around eight.
+@ A: Elle t'a demandé l'adresse ? | Did she ask you for the address?
+@ B: Non, elle m'a dit qu'elle l'avait déjà. | No, she told me she already had it.
+Q What does Léa already have? | The address | The tickets | The keys
+
+## work | B1 | desk | Emails that don't sound translated
+? In a French work email, politeness is half the message.
+= Request, don't push | Pourriez-vous plus an infinitive is the standard polite request in writing. | Envoyez-moi le dossier. > [Pourriez-vous] m'envoyer le dossier ? | Could you send me the file?
+= Closing lines | Cordialement is the safe sign-off for almost any work email. | [Cordialement], Anne Petit | Kind regards, Anne Petit
+- Je vous [écris] au sujet du contrat. | I'm writing to you about the contract.
+- [Pourriez-vous] m'envoyer le dossier ? | Could you send me the file?
+- Je vous [remercie] de votre réponse. | Thank you for your reply.
+- La réunion est [reportée] à lundi. | The meeting is postponed to Monday.
+- N'[hésitez] pas à me contacter. | Don't hesitate to contact me.
+@ A: Vous avez reçu mon message au sujet du devis ? | Did you get my message about the quote?
+@ B: Oui, mais il manquait la pièce jointe. | Yes, but the attachment was missing.
+@ A: Toutes mes excuses, je vous la renvoie. | My apologies, I'll send it to you again.
+@ B: Merci. Je vous répondrai avant midi. | Thank you. I'll reply before noon.
+Q What was wrong with the message? | The attachment was missing | It went to the wrong person | The price was too high
+
+## regrets | B2 | river | What might have been
+? To undo the past, French steps back one tense further.
+= One step further back | Si takes the plus-que-parfait, and the result takes the past conditional. | Si j'[avais su], je [serais venu]. | If I had known, I would have come.
+= Should have | Past conditional of devoir, plus an infinitive: the classic regret. | Je [dois] partir. > J'[aurais dû] partir. | I must leave. I should have left.
+- Si j'avais [su], je serais venu. | If I had known, I would have come.
+- J'aurais [dû] t'écouter. | I should have listened to you.
+- On aurait [pu] mieux faire. | We could have done better.
+- Je [regrette] de ne pas y être allé. | I regret not having gone.
+- Sans toi, je n'y serais pas [arrivé]. | Without you, I wouldn't have managed.
+@ A: On a raté le dernier métro. | We've missed the last metro.
+@ B: On aurait dû partir après le dessert. | We should have left after dessert.
+@ A: Si tu n'avais pas commandé un café... | If you hadn't ordered a coffee...
+@ B: Avoue qu'il était excellent. | Admit that it was excellent.
+Q What does the first speaker blame? | The coffee | The dessert | A metro strike
+
+## argue | B2 | scales | Agreeing in order to disagree
+? A good French argument starts by conceding. Then comes the "mais".
+= Certes... mais | Grant the point first, then turn. It makes your objection sound considered. | [Certes], c'est cher, [mais] c'est solide. | Admittedly it's expensive, but it's sturdy.
+= Hinges with weight | Pourtant contradicts what you'd expect. En revanche sets two things side by side. | Il est riche. [Pourtant], il vit simplement. | He's rich. And yet he lives simply.
+- Certes, c'est cher, mais ça [vaut] le coup. | Admittedly it's expensive, but it's worth it.
+- Je ne suis pas [convaincu] par cet argument. | I'm not convinced by that argument.
+- En [revanche], la fin est décevante. | On the other hand, the ending is disappointing.
+- Cela [revient] à dire que rien ne change. | That amounts to saying nothing changes.
+- Encore faut-il en avoir les [moyens]. | You still have to be able to afford it.
+@ A: Les voitures devraient être interdites en centre-ville. | Cars should be banned from the city centre.
+@ B: Certes, il y aurait moins de bruit, mais les commerçants ? | Admittedly there'd be less noise, but what about shopkeepers?
+@ A: Ailleurs, ils y ont plutôt gagné. | Elsewhere, they actually gained from it.
+@ B: Peut-être, mais encore faut-il des transports qui fonctionnent. | Perhaps, but you still need transport that works.
+Q What condition does the second speaker add? | Working public transport | Free parking | Quieter cars
+
+## register | B2 | people | The French nobody taught you
+? Textbook French and spoken French can feel like two dialects.
+= The vanishing ne | In casual speech, ne usually disappears and pas does all the work. | Je [ne] sais pas. > Je sais [pas]. | I don't know.
+= Everyday doubles | Many common words have a casual twin. | un travail > un [boulot] | a job
+- J'en ai [marre] d'attendre. | I'm fed up with waiting.
+- T'inquiète, je [gère]. | Don't worry, I've got it.
+- Ça me [saoule], ce boulot. | This job is getting on my nerves.
+- Il s'est fait [virer] la semaine dernière. | He got fired last week.
+- Laisse [tomber], c'est pas grave. | Forget it, it doesn't matter.
+@ A: T'as l'air crevé, ça va ? | You look exhausted, are you OK?
+@ B: Bof, j'ai bossé tout le week-end. | Meh, I worked all weekend.
+@ A: Laisse tomber le boulot, viens boire un verre. | Forget work, come for a drink.
+@ B: T'as raison, j'en ai marre. | You're right, I'm fed up.
+Q Why is the friend tired? | They worked all weekend | They went out late | They were ill
+
+## nuance | B2 | window | Not quite, more or less
+? "Pas mal" is praise. "Pas terrible" is not.
+= Understatement | French often praises by denying the opposite. | C'est bon. > C'est [pas mauvais]. | It's good. It's not bad (quite good).
+= On the verge | Faillir plus an infinitive means nearly did. | Je suis tombé. > J'[ai failli] tomber. | I fell. I nearly fell.
+- J'ai [failli] rater mon train. | I nearly missed my train.
+- Ce restaurant n'est pas [terrible]. | This restaurant isn't great.
+- J'ai [beau] essayer, je n'y arrive pas. | However hard I try, I can't do it.
+- Il a [tendance] à exagérer. | He tends to exaggerate.
+- Elle vient à [peine] de commencer. | She has only just started.
+@ A: Alors, ce film ? | So, how was the film?
+@ B: Pas terrible. J'ai failli m'endormir. | Not great. I nearly fell asleep.
+@ A: Pourtant, les critiques étaient bonnes. | But the reviews were good.
+@ B: J'ai beau chercher, je ne vois pas pourquoi. | However hard I look, I can't see why.
+Q What did the speaker think of the film? | It was dull | It was terrifying | It was better than expected
+
+## news | B2 | paper | Reading between the headlines
+? One French verb form lets a journalist report something without vouching for it.
+= The unconfirmed conditional | In the news, the conditional often means reportedly. No if in sight. | Le ministre [a] démissionné. > Le ministre [aurait] démissionné. | The minister has reportedly resigned.
+= Nouns instead of verbs | Headlines freeze actions into nouns. | Les prix augmentent. > [Hausse] des prix | Rise in prices
+- Le ministre [aurait] démissionné hier. | The minister reportedly resigned yesterday.
+- La [hausse] des prix inquiète les ménages. | The rise in prices worries households.
+- L'enquête est toujours en [cours]. | The investigation is still under way.
+- La loi a été [adoptée] de justesse. | The law was narrowly passed.
+- Les avis restent [partagés] sur la question. | Opinions remain divided on the matter.
+@ A: Tu as vu ? L'usine fermerait en mars. | Did you see? The factory is reportedly closing in March.
+@ B: C'est confirmé ? | Is that confirmed?
+@ A: Non, la direction refuse de commenter. | No, management refuses to comment.
+@ B: Alors attendons avant de paniquer. | Then let's wait before panicking.
+Q How certain is the closure? | It is only reported | Management confirmed it | It already happened
+
+## idioms | B2 | moon | Falling in the apples
+? French people don't just faint. They fall in the apples.
+= Pictures frozen in words | An idiom is a picture that stopped being literal. See the picture and the meaning sticks. | tomber dans les [pommes] | to faint (to fall in the apples)
+= Body parts at work | Many idioms run through the body: arms, tongue, eyes, hair. | donner sa [langue] au chat | to give up guessing (to give your tongue to the cat)
+- Il est tombé dans les [pommes]. | He fainted.
+- Je donne ma [langue] au chat. | I give up, tell me the answer.
+- Ça coûte les [yeux] de la tête. | It costs a fortune.
+- Il a posé un [lapin] à Julie. | He stood Julie up.
+- On va couper la [poire] en deux. | Let's meet halfway.
+@ A: Devine combien coûte cet appartement. | Guess how much this flat costs.
+@ B: Je donne ma langue au chat. | I give up.
+@ A: Un million. Ça coûte les yeux de la tête ! | A million. It costs a fortune!
+@ B: J'ai failli tomber dans les pommes. | I nearly fainted.
+Q How does the friend react to the price? | With shock | With relief | With indifference
+
+## precise-verbs | C1 | desk | Retiring the verb faire
+? Faire is never wrong. In a careful text, it's rarely the best you can do.
+= Each noun has its verb | Many nouns come with a preferred partner. Using it is what makes a sentence sound native in writing. | [faire] une erreur > [commettre] une erreur | to make a mistake
+= The verb carries a stance | Prétendre isn't a neutral say: it hints that you don't believe the speaker. | Il [dit] être malade. > Il [prétend] être malade. | He says he's ill. He claims to be ill.
+- Le ministre a [prononcé] un discours très attendu. | The minister gave a much-anticipated speech.
+- Nous avons [commis] une erreur de jugement. | We made an error of judgement.
+- La police [mène] une enquête depuis trois mois. | The police have been conducting an investigation for three months.
+- Il [prétend] n'avoir rien vu. | He claims to have seen nothing.
+- Cette décision a [suscité] de vives réactions. | This decision provoked strong reactions.
+@ A: J'ai relu ton rapport. Le fond est excellent. | I've reread your report. The substance is excellent.
+@ B: Mais ? | But?
+@ A: Tu fais des analyses, tu fais des propositions, tu fais des réserves... | You "do" analyses, you "do" proposals, you "do" reservations...
+@ B: D'accord, j'ai compris le message. | All right, I've got the message.
+@ A: Mener, formuler, émettre : le français ne manque pas de verbes. | Conduct, formulate, express: French has no shortage of verbs.
+@ B: Je vais donc « faire » quelques corrections. | Then I'll "do" a few corrections.
+Q What is the criticism? | The wording is repetitive | The analysis is weak | The report is too long
+Q How does the author take it at the end? | With a joke | With resentment | With indifference
+! write | Rewrite without "faire" or "dire": Il a fait une promesse et il a dit qu'il était désolé. | Il a pris un engagement et a présenté ses excuses.
+! speak | In two or three sentences, describe a mistake a public figure made, using "commettre" and "susciter". | Le maire a commis une maladresse en annonçant le projet sans consulter personne. Sa déclaration a suscité la colère des habitants.
+
+## however-much | C1 | scales | However brilliant he may be
+? Spoken French says "même si". Written French has five sharper tools.
+= Si plus adjective plus soit-il | The adjective comes forward and the subject flips behind the subjunctive. | Même s'il est brillant > [Si brillant soit-il] | However brilliant he may be
+= Quand bien même | Even if, with the conditional. It grants an extreme case in order to dismiss it. | [Quand bien même] il s'excuserait, je refuserais. | Even if he apologised, I would refuse.
+- Si brillant [soit-il], il lui manque la patience. | However brilliant he may be, he lacks patience.
+- Quand bien même il [s'excuserait], je refuserais. | Even if he apologised, I would refuse.
+- [Quoi] qu'il en soit, la décision est prise. | Be that as it may, the decision has been made.
+- Il a accepté, non [sans] hésiter. | He accepted, not without hesitation.
+- [Quitte] à déplaire, je préfère être franc. | Even at the risk of causing offence, I prefer to be frank.
+@ A: Vous défendez encore ce projet, malgré son coût ? | You still defend this project, despite its cost?
+@ B: Si coûteux soit-il, il répond à un vrai besoin. | However costly it may be, it meets a real need.
+@ A: Quand bien même ce serait vrai, qui paiera ? | Even if that were true, who will pay?
+@ B: Voilà enfin une bonne question. | Now that, at last, is a good question.
+@ A: Vous n'y répondez pas. | You're not answering it.
+@ B: Je la salue, c'est déjà beaucoup. | I'm acknowledging it, which is already a lot.
+Q What does the interviewer still want to know? | Who will pay | Whether there is a need | When it will start
+Q What is the interviewee doing in the last line? | Dodging with wit | Admitting defeat | Promising an answer
+! write | Rewrite with "si ... soit-il": Même si ce succès est modeste, il compte. | Si modeste soit-il, ce succès compte.
+! speak | Defend an unpopular opinion. Concede one point with "quand bien même" or "quoi qu'il en soit". | Les villes devraient limiter les voitures. Quand bien même les trajets seraient plus longs, nous y gagnerions tous en qualité de vie.
+
+## hinges | C1 | bridge | Or, the tiny word of logic
+? Or has nothing to do with "or". It's the hinge on which a French argument turns.
+= A fact that upsets the plan | Or brings in the decisive new fact, usually just before the conclusion. | Il devait venir. [Or], personne ne l'a vu. | He was supposed to come. But nobody saw him.
+= All the more so | D'autant plus que adds the reason that makes the point even stronger. | C'est étonnant, [d'autant plus que] tout était prêt. | It's surprising, all the more so because everything was ready.
+- Il promet des résultats ; [or], rien ne change. | He promises results; and yet nothing changes.
+- C'est regrettable, d'[autant] plus que tout était prêt. | It's a pity, all the more so because everything was ready.
+- [Quant] à moi, je n'y vois aucun inconvénient. | As for me, I see no objection.
+- Il s'agit, en l'[occurrence], d'un simple oubli. | In this instance, it was simply an oversight.
+- Le texte est court, [voire] lapidaire. | The text is short, even terse.
+@ A: L'étude conclut que le télétravail nuit à la créativité. | The study concludes that remote work harms creativity.
+@ B: Or, elle ne porte que sur trois entreprises. | But it only covers three companies.
+@ A: Trois grandes entreprises. | Three large companies.
+@ B: D'accord, mais toutes du même secteur, voire de la même ville. | Fine, but all in the same sector, even the same city.
+@ A: Tu la rejettes entièrement, alors ? | So you reject it entirely?
+@ B: Non, je dis seulement qu'elle prouve moins qu'elle ne le prétend. | No, I'm only saying it proves less than it claims.
+Q What is the objection to the study? | Its sample is too narrow | Its authors are biased | It is out of date
+Q How strong is the second speaker's position? | Measured doubt | Total rejection | Full agreement
+! write | Join with "or" and "donc": Le contrat exige deux signatures. Il n'y en a qu'une. Il n'est pas valable. | Le contrat exige deux signatures ; or, il n'y en a qu'une. Il n'est donc pas valable.
+! speak | Question a claim you've read recently. Use "or" for the fact that weakens it. | On dit que ce régime fait des miracles. Or, l'étude n'a duré que deux semaines, ce qui ne prouve pas grand-chose.
+
+## inversion | C1 | book | When the verb steps forward
+? "Sans doute" doesn't mean "without doubt". And it can flip the sentence behind it.
+= Openers that flip | After sans doute, peut-être, ainsi and à peine, formal French puts the verb before its subject. | Il a raison. > Sans doute [a-t-il] raison. | He's right. He's probably right.
+= À peine... que | Hardly had one thing happened when another did. Two clauses, joined by que. | À peine [était-il] parti [qu']elle appela. | He had hardly left when she called.
+- Sans doute [a-t-il] ses raisons. | He probably has his reasons.
+- Peut-être [faudrait-il] tout recommencer. | Perhaps we should start all over again.
+- À peine étions-nous [assis] que le film commença. | We had hardly sat down when the film began.
+- [Ainsi] s'achève une longue carrière. | Thus ends a long career.
+- Encore [faudrait-il] qu'il accepte. | He would still have to accept.
+@ A: Il n'a pas répondu à ta lettre ? | Hasn't he answered your letter?
+@ B: Non. Sans doute est-il débordé. | No. He's probably swamped.
+@ A: Ou peut-être t'évite-t-il. | Or perhaps he's avoiding you.
+@ B: À peine l'avais-je postée que je la regrettais déjà. | I had hardly posted it when I already regretted it.
+@ A: Qu'est-ce que tu y disais ? | What did you say in it?
+@ B: La vérité, hélas. | The truth, alas.
+Q How does the writer feel about the letter? | They regret it | They are proud of it | They have forgotten it
+Q What does "hélas" suggest about the truth? | It was unwelcome | It was a lie | It was good news
+! write | Rewrite with inversion: Il est peut-être trop tard. | Peut-être est-il trop tard.
+! speak | Guess why someone hasn't replied to you. Begin sentences with "sans doute" and "peut-être". | Sans doute a-t-elle beaucoup de travail. Peut-être n'a-t-elle même pas vu mon message.
+
+## irony | C1 | mask | Saying less to mean more
+? "Ce n'est pas donné" is about price. "Il n'a pas inventé la poudre" is about intelligence. Neither says so.
+= Litotes | Deny the opposite, and let the listener do the rest. It can be warmer or crueller than saying it straight. | C'est cher. > Ce n'est pas [donné]. | It's expensive. It's not exactly cheap.
+= On ne peut pas dire que | A polite frame for a brutal judgement. The subjunctive follows. | On ne peut pas dire qu'il [soit] ponctuel. | You couldn't exactly call him punctual.
+- Ce n'est pas [donné], mais quelle qualité ! | It's not exactly cheap, but what quality!
+- Il n'a pas inventé la [poudre]. | He's not the sharpest tool in the box.
+- On ne peut pas dire qu'il se soit [foulé]. | You can't say he strained himself.
+- Vous n'êtes pas sans [savoir] que le délai a expiré. | You are no doubt aware that the deadline has passed.
+- [Libre] à toi de le croire. | You're free to believe it.
+@ A: Alors, ce dîner chez les Marchand ? | So, how was dinner at the Marchands'?
+@ B: Disons que la conversation n'a pas nui à la digestion. | Let's say the conversation didn't get in the way of digestion.
+@ A: À ce point ? | That bad?
+@ B: Monsieur a décrit sa nouvelle tondeuse. Pendant une heure. | He described his new lawnmower. For an hour.
+@ A: Et la cuisine ? | And the food?
+@ B: Je me suis régalé... du pain. | I thoroughly enjoyed... the bread.
+Q What was the conversation like? | Dull | Heated | Fascinating
+Q What is implied about the food? | Only the bread was good | Everything was delicious | There wasn't any
+! write | Say it by understatement: Ce livre est très ennuyeux. | On ne peut pas dire que ce livre soit passionnant.
+! speak | Describe a disappointing meal or show without a single openly negative word. | Disons que le décor était charmant. Quant au spectacle, il avait le mérite d'être court.
+
+## noun-style | C1 | paper | The weight of nouns
+? Spoken French runs on verbs. Official French turns them to stone.
+= From clause to noun | Turn the verb into a noun, and a whole clause fits inside a phrase. | Parce que les prix ont augmenté > [En raison de la hausse] des prix | because of the rise in prices
+= Know when to stop | Piled-up nouns sound bureaucratic. Good style moves between the two. | la [mise en œuvre] du projet > [réaliser] le projet | implementation of the project; to carry out the project
+- En [raison] de la grève, le trafic est perturbé. | Owing to the strike, services are disrupted.
+- La mise en [œuvre] de la réforme prendra des années. | Implementing the reform will take years.
+- Dès son [arrivée], elle a tout réorganisé. | As soon as she arrived, she reorganised everything.
+- Faute de [preuves], l'affaire a été classée. | For lack of evidence, the case was closed.
+- Sous [réserve] d'acceptation, le bail débute en mai. | Subject to approval, the lease begins in May.
+@ A: Que dit le courrier de la mairie ? | What does the letter from the town hall say?
+@ B: « Sous réserve de la production des justificatifs susmentionnés... » | "Subject to production of the aforementioned supporting documents..."
+@ A: En français ? | In French?
+@ B: Envoyez-nous vos papiers. | Send us your papers.
+@ A: Et faute de quoi ? | Or else?
+@ B: « Votre demande fera l'objet d'un classement sans suite. » À la poubelle, donc. | "Your application will be subject to closure without further action." In the bin, then.
+Q What must they do? | Send documents | Pay a fine | Appear in person
+Q What is the exchange making fun of? | Bureaucratic language | The post office | The neighbours
+! write | Turn into formal style with nouns: Comme il n'y avait pas assez d'argent, on a abandonné le projet. | Faute de moyens, le projet a été abandonné.
+! speak | Explain a letter you received from an office, first in its own style, then in plain French. | La lettre dit : « En raison d'un retard de paiement, une majoration sera appliquée. » Autrement dit, j'ai payé trop tard et ça va me coûter plus cher.
+
+## doubt | C1 | window | Degrees of maybe
+? French has a whole staircase between "it's true" and "it's false".
+= Se pouvoir | Il se peut que takes the subjunctive: it's possible, no more. | Il [viendra]. > Il se peut qu'il [vienne]. | He'll come. He may come.
+= Devoir as a guess | Devoir in the past often isn't an obligation but a deduction. | Il [a dû] oublier. | He must have forgotten.
+- Il se peut qu'elle [ait] changé d'avis. | She may have changed her mind.
+- Il a [dû] se tromper d'adresse. | He must have got the wrong address.
+- Tout [porte] à croire qu'ils sont partis. | Everything suggests they have left.
+- Rien ne [laisse] présager un accord. | Nothing points to an agreement.
+- Pour autant que je [sache], rien n'est signé. | As far as I know, nothing has been signed.
+@ A: Ils vendent la maison, paraît-il. | They're selling the house, apparently.
+@ B: Pour autant que je sache, rien n'est décidé. | As far as I know, nothing is decided.
+@ A: Tout porte à croire que si : il y avait un photographe hier. | Everything suggests it is: there was a photographer yesterday.
+@ B: Il se peut qu'il soit venu pour le mariage de leur fille. | He may have come for their daughter's wedding.
+@ A: Un photographe qui ne prend que les murs ? | A photographer who only takes pictures of walls?
+@ B: Ah. Vu comme ça... | Ah. Put like that...
+Q What convinces the second speaker? | He only photographed the walls | A sign outside | The daughter told them
+Q How certain is the second speaker at the end? | Nearly persuaded | Completely unmoved | Offended
+! write | Rewrite with "il se peut que": Elle a peut-être raté son train. | Il se peut qu'elle ait raté son train.
+! speak | A neighbour's shutters have been closed for a week. Offer three explanations, from likely to far-fetched. | Il a dû partir en vacances. Il se peut aussi qu'il soit malade. À moins qu'il ne se cache de ses créanciers !
+
+## literary | C1 | moon | The tense nobody speaks
+? Il fut, elle eut, ils vinrent. You'll never say them at dinner, but no novel is complete without them.
+= The passé simple | It does the job of the passé composé in written narrative: one completed event after another. | Il [est entré]. > Il [entra]. | He came in.
+= Irregulars to recognise | Être gives fut, avoir gives eut, venir gives vint, voir gives vit. Reading them is enough. | Elle [vint], elle [vit], elle [sourit]. | She came, she saw, she smiled.
+- Il [fut] le premier à comprendre. | He was the first to understand.
+- Elle ferma la porte et [s'en] alla. | She closed the door and went away.
+- Ils [vinrent] de loin pour l'entendre. | They came from afar to hear her.
+- Nul ne [sut] jamais la vérité. | No one ever knew the truth.
+- Il se [tut], et la nuit tomba. | He fell silent, and night fell.
+@ A: Le vieil homme posa sa valise et regarda la maison. | The old man put down his suitcase and looked at the house.
+@ A: Les volets étaient clos, le jardin rendu aux herbes. | The shutters were closed, the garden given back to the weeds.
+@ A: Il chercha la clé dans sa poche, puis se ravisa. | He felt for the key in his pocket, then thought better of it.
+@ A: À quoi bon ? Personne ne l'attendait plus. | What was the use? Nobody was waiting for him any more.
+@ A: Il reprit sa valise, plus légère, lui sembla-t-il. | He picked up his suitcase again; it seemed lighter to him.
+@ A: Le dernier car partait à six heures. | The last coach left at six.
+Q What does the man do in the end? | Leaves without going in | Opens the house | Waits in the garden
+Q Why might the suitcase seem lighter? | He has let go of the past | He has emptied it | Someone is helping him
+! write | Rewrite as it would be spoken: Elle vit la lettre, la lut et se mit à pleurer. | Elle a vu la lettre, l'a lue et s'est mise à pleurer.
+! speak | Continue the old man's story in two or three sentences, in the passé composé. | Il est monté dans le car et s'est assis près de la fenêtre. Quand la maison a disparu, il a enfin souri.

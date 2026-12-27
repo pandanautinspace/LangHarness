@@ -1,0 +1,122 @@
+// For people who grew up speaking Russian: what the ear can't tell the pen. Format: see README.md.
+// [right/wrong/wrong] gives the choices for the gap.
+## home-vowels | A2 | type | Your ear knows, your pen doubts
+? You have said молоко all your life. Only one of its three o's sounds like an o.
+= Ask a relative | An unstressed vowel blurs. Find a related word where it is stressed, and copy that letter. | в[о]да' > в[о']ды | water; waters
+= Some have no relative | A few words can't be checked. You just have to have seen them. | с[о]ба'ка | dog
+- Купи' [молоко'/малоко'/молако'], пожа'луйста. | Buy some milk, please.
+- Она' живёт [далеко'/далико'/долеко'] от нас. | She lives far from us.
+- Мы [говори'м/гавари'м/говари'м] с ба'бушкой по-ру'сски. | We speak Russian with Grandma.
+- Э'то моя' [соба'ка/саба'ка]. | This is my dog.
+- Закро'й [окно'/акно'], мне хо'лодно. | Close the window, I'm cold.
+@ A: Ба'бушка, что купи'ть? | Grandma, what should I buy?
+@ B: Молоко', хлеб и помидо'ры. | Milk, bread and tomatoes.
+@ A: А огурцы'? | And cucumbers?
+@ B: Огурцы' у меня' свои', с огоро'да. | I have my own cucumbers, from the garden.
+Q Why doesn't Grandma need cucumbers? | She grows them | She doesn't like them | She bought them yesterday
+
+## home-tsya | A2 | book | One soft sign, two meanings
+? Учится and учиться can sound identical at the end. Even native speakers mix them up in writing.
+= Ask the question | If the word answers что делать? it has a soft sign. If it answers что делает? it doesn't. | Он у'чи[тся]. > Он хо'чет учи'[ться]. | He studies. He wants to study.
+= Look for the helper | After на'до, хочу, могу or нравится, expect the infinitive, so write the ь. | на'до собира'[ться] | time to get ready
+- Он [у'чится/у'читься] в университе'те. | He studies at university.
+- Мне нра'вится [учи'ться/учи'тся]. | I like studying.
+- Мне [ка'жется/ка'жеться], он прав. | I think he's right.
+- Нам пора' [собира'ться/собира'тся]. | It's time for us to get ready.
+- Здесь не [разреша'ется/разреша'еться] кури'ть. | Smoking isn't allowed here.
+@ A: Твой брат ещё у'чится? | Is your brother still studying?
+@ B: Да, но он уже' хо'чет жени'ться. | Yes, but he already wants to get married.
+@ A: А роди'тели? | And your parents?
+@ B: Мне ка'жется, они' не удиви'лись. | I don't think they were surprised.
+Q What does the brother want to do? | Get married | Leave university | Move out
+
+## home-endings | A2 | signpost | The ending you can't hear
+? В деревне, but в России. Your ear gives you no help at all.
+= Usually е | After в, на and о, most nouns take е when you say where or about what. | дере'вня > в дере'вн[е] | village; in the village
+= But и for these | Nouns ending in ия or ие, and feminine nouns ending in ь, take и instead. | Росси'я > в Росси'[и] | Russia; in Russia
+- Мы бы'ли в [Росси'и/Росси'е] про'шлым ле'том. | We were in Russia last summer.
+- Ба'бушка живёт в [дере'вне/дере'вни]. | Grandma lives in a village.
+- Я ду'маю о твоём [предложе'нии/предложе'ние]. | I'm thinking about your proposal.
+- Кот спит на [крова'ти/крова'те]. | The cat is sleeping on the bed.
+- Они' всегда' говоря'т о [пого'де/пого'ди]. | They always talk about the weather.
+@ A: Где ты отдыха'ла? | Where did you go on holiday?
+@ B: В Гру'зии, а пото'м в Ита'лии. | In Georgia, and then in Italy.
+@ A: И где лу'чше? | And which was better?
+@ B: В Гру'зии вкусне'е, в Ита'лии жа'рче. | The food is better in Georgia, and it's hotter in Italy.
+Q What does she say about Georgia? | The food is better | It is hotter | It is cheaper
+
+## home-soft | A2 | letter | The silent letter that still matters
+? Нож and ночь both end in a hiss. Only one of them gets a soft sign.
+= After ж, ш, ч, щ | A feminine noun takes ь, a masculine one doesn't. You can't hear it; it only marks gender. | мой но[ж] > моя' но[чь] | my knife; my night
+= Ты always takes it | In the present and future, the ты form ends in шь. No exceptions. | ты зна'е[шь] | you know
+- Ты [зна'ешь/зна'еш] её а'дрес? | Do you know her address?
+- Кака'я тёмная [ночь/ноч]! | What a dark night!
+- Где мой [ключ/ключь]? | Where is my key?
+- Не [плачь/плач], всё бу'дет хорошо'. | Don't cry, everything will be fine.
+- У нас ещё мно'го [зада'ч/зада'чь]. | We still have a lot of tasks.
+@ A: Ты по'мнишь, где ключ? | Do you remember where the key is?
+@ B: Ты же его' всегда' теря'ешь! | You always lose it!
+@ A: В э'тот раз он был в су'мке. | This time it was in the bag.
+@ B: Зна'чит, посмо'трим в маши'не. | Then let's look in the car.
+Q Where will they look next? | In the car | In the bag | At home
+
+## home-neni | B1 | mask | Never, or no time?
+? Никогда means never. Некогда means there's no time. One vowel, and you've cancelled dinner for life.
+= Stress decides | Stressed, it's не: there is nothing or no time to do it. Unstressed, it's ни, and the verb takes its own не. | Мне [не']когда. > Я [ни]когда' не опа'здываю. | I have no time. I'm never late.
+= Ни adds force | Ни strengthens a no that is already there: not a word, not one. | Он не сказа'л [ни] сло'ва. | He didn't say a word.
+- Мне [не'когда/никогда'], я рабо'таю. | I have no time, I'm working.
+- Он [никогда'/не'когда] не опа'здывает. | He is never late.
+- Нам [не'чего/ничего'] бо'льше сказа'ть. | We have nothing more to say.
+- Я там [никого'/не'кого] не зна'ю. | I don't know anyone there.
+- Она' не сказа'ла [ни/не] сло'ва. | She didn't say a word.
+@ A: Почему' ты никогда' не звони'шь? | Why do you never call?
+@ B: Мне не'когда, ма'ма, мно'го рабо'ты. | I have no time, Mum, there's a lot of work.
+@ A: А в воскресе'нье? | And on Sunday?
+@ B: В воскресе'нье позвоню', обеща'ю. | I'll call on Sunday, I promise.
+Q What is the promise? | To call on Sunday | To visit on Sunday | To work less
+
+## home-numbers | B1 | clock | Numbers bend too
+? Plenty of native speakers dodge this one by rewording the sentence.
+= Five in the genitive | After около, до, после and без, a number takes an ending just like a noun. | пять > о'коло пят[и'] | five; about five
+= Both halves of a hundred | In 200 to 900, the two parts change together. | две'сти > не хвата'ет [двухсо'т] | two hundred; two hundred short
+- Мы придём о'коло [пяти'/пять] часо'в. | We'll come at about five o'clock.
+- Ему' нет и [тридцати'/три'дцать] лет. | He isn't even thirty.
+- Она' прие'хала с [двумя'/два/двух] детьми'. | She came with two children.
+- [О'бе/О'ба] сестры' живу'т в Берли'не. | Both sisters live in Berlin.
+- Мне не хвата'ет [двухсо'т/две'сти] рубле'й. | I'm two hundred roubles short.
+@ A: Во ско'лько вы вернётесь? | What time will you be back?
+@ B: По'сле десяти', не ра'ньше. | After ten, not before.
+@ A: С двумя' детьми' так по'здно? | That late, with two children?
+@ B: Они' в маши'не спят до десяти' утра'! | In the car they sleep until ten in the morning!
+Q When will they be back? | After ten | At two | Before ten
+
+## home-calques | B1 | train | Russian words, English bones
+? Every word is Russian. The sentence isn't.
+= You don't take a bus | Say you go by it. Take, make and have rarely survive translation word for word. | [взять] авто'бус > [пое'хать на] авто'бусе | to take the bus: literal, then natural
+= Missing someone | Скучать takes по, not за. | Я скуча'ю [по] ма'ме. | I miss Mum.
+- Я [пое'ду/возьму'] на авто'бусе. | I'll take the bus.
+- Мы скуча'ем [по/за] ба'бушке. | We miss Grandma.
+- Он [принима'ет/берёт] лека'рство ка'ждое у'тро. | He takes medicine every morning.
+- Мы хорошо' [провели'/име'ли] вре'мя. | We had a good time.
+- Э'то [име'ет/де'лает] смысл. | That makes sense.
+@ A: Как вы провели' выходны'е? | How did you spend the weekend?
+@ B: Отли'чно, е'здили к друзья'м. | Great, we went to see friends.
+@ A: На маши'не? | By car?
+@ B: На по'езде, маши'на слома'лась. | By train, the car broke down.
+Q Why did they take the train? | The car broke down | It was faster | The friends paid
+
+## home-norms | B1 | desk | The words teachers circle in red
+? Millions of people say ложить. Teachers still circle it.
+= Надеть or одеть | You надеваешь a thing, and you одеваешь a person. | [наде'ть] ша'пку > [оде'ть] ребёнка | to put on a hat; to dress a child
+= Класть, then положить | The process is класть and the result is положить. Ложить on its own isn't standard. | Я [кладу']. > Я [положи'л]. | I'm putting. I put.
+= Where the stress falls | Звони'шь, звони'т, звоня'т: in the careful standard the ending keeps the stress. | Она' [звони'т]. | She's calling.
+- [Наде'нь/Оде'нь] ша'пку, на у'лице моро'з. | Put your hat on, it's freezing outside.
+- Не [клади'/ложи'] телефо'н на край. | Don't put the phone on the edge.
+- Куда' ты [положи'л/покла'л] ключи'? | Where did you put the keys? (to a man)
+- [Поезжа'й/Е'хай/Едь] за'втра у'тром. | Go tomorrow morning. (by vehicle)
+- У меня' нет чи'стых [носко'в/носо'к]. | I have no clean socks.
+@ A: Что наде'ть на собесе'дование? | What should I wear to the interview?
+@ B: Наде'нь костю'м, но без га'лстука. | Wear a suit, but no tie.
+@ A: А докуме'нты куда' класть? | And where do I put the documents?
+@ B: Положи' в па'пку, помну'тся. | Put them in a folder, they'll get creased.
+Q Why use a folder? | So the papers don't crease | So they look official | So nothing gets lost

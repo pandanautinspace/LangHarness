@@ -19,3 +19,7 @@ debug.keystore
 .android-preview/
 *-debug.log
 
+build/
+*.apk
+google-services.json
+node_modules/

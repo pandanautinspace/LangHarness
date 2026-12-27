@@ -1,0 +1,6 @@
+<resources>
+    <color name="cobalt">#2B3FBF</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cobalt</item>
+    </style>
+</resources>
