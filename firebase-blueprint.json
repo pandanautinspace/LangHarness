@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner preferences, streaks, and independent per-skill mastery scores for Russian and French.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Learner display name." },
+        "activeLanguage": { "type": "string", "enum": ["ru", "fr"], "description": "Currently selected study language." },
+        "dailyGoalMinutes": { "type": "integer", "description": "Target daily study minutes (5 to 60)." },
+        "showTransliteration": { "type": "boolean", "description": "Show Latin transliteration hints for Russian." },
+        "showStressMarks": { "type": "boolean", "description": "Show Cyrillic vowel stress marks in Russian." },
+        "interests": { "type": "array", "description": "Preferred topic themes for Gemini lesson generation." },
+        "streakCount": { "type": "integer", "description": "Current consecutive daily study streak." },
+        "longestStreak": { "type": "integer", "description": "Highest achieved daily streak." },
+        "totalLessonsCompleted": { "type": "integer", "description": "Total completed multi-skill lessons." },
+        "totalReviewsCompleted": { "type": "integer", "description": "Total completed SRS review cards." },
+        "lastCompletedDateKey": { "type": "string", "description": "Last completion date in YYYY-MM-DD format." },
+        "aiStrategySummary": { "type": "string", "description": "AI-generated summary of optimal learning strategy." },
+        "aiPromptDirectives": { "type": "string", "description": "Self-evolved prompt directives injected into future Gemini lessons." },
+        "aiEncouragement": { "type": "string", "description": "Personalized motivational coaching message." },
+        "recommendedFocusSkill": { "type": "string", "description": "Weakest or highest-ROI skill suggested by AI." },
+        "strategyVersion": { "type": "integer", "description": "Iteration number of self-evolving AI strategy." },
+        "xpTotal": { "type": "integer", "description": "Combined gamified XP across Russian and French." },
+        "activeDateKeys": { "type": "array", "description": "Recent active study date keys (YYYY-MM-DD) for weekly flame tracker." },
+        "reminderEnabled": { "type": "boolean", "description": "Whether daily streak notification reminders are enabled." },
+        "reminderHour": { "type": "integer", "description": "Preferred local hour (0-23) for daily reminders." },
+        "russianLevels": { "type": "object", "description": "Per-skill mastery scores (0-600) for Russian." },
+        "frenchLevels": { "type": "object", "description": "Per-skill mastery scores (0-600) for French." },
+        "onboardingDone": { "type": "boolean", "description": "Whether initial skill level calibration is complete." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "activeLanguage", "dailyGoalMinutes", "onboardingDone", "russianLevels", "frenchLevels", "createdAt", "updatedAt"]
+    },
+    "DailyLesson": {
+      "title": "DailyLesson",
+      "description": "Gemini-generated adaptive multi-skill daily lesson covering reading, listening, grammar, writing, and speaking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string", "enum": ["ru", "fr"] },
+        "dateKey": { "type": "string" },
+        "topicTitle": { "type": "string" },
+        "topicSummary": { "type": "string" },
+        "targetCefrSummary": { "type": "string" },
+        "focusSkills": { "type": "array" },
+        "estimatedMinutes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["generated", "in_progress", "completed"] },
+        "completedSections": { "type": "array" },
+        "readingPassage": { "type": "object" },
+        "listeningExercise": { "type": "object" },
+        "grammarFocus": { "type": "object" },
+        "writingPrompt": { "type": "object" },
+        "speakingPrompt": { "type": "object" },
+        "challengingItems": { "type": "array" },
+        "writingScore": { "type": "integer" },
+        "speakingScore": { "type": "integer" },
+        "overallScore": { "type": "integer" },
+        "userWritingSubmission": { "type": "string" },
+        "userWritingFeedback": { "type": "string" },
+        "userSpeakingTranscript": { "type": "string" },
+        "userSpeakingFeedback": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "language", "dateKey", "topicTitle", "topicSummary", "status", "createdAt", "updatedAt"]
+    },
+    "ReviewCard": {
+      "title": "ReviewCard",
+      "description": "SM-2 spaced repetition card extracted from Gemini-generated lessons or writing/speaking corrections.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string", "enum": ["ru", "fr"] },
+        "cardType": { "type": "string", "enum": ["vocab", "phrase", "grammar"] },
+        "skillType": { "type": "string", "enum": ["reading", "writing", "speaking", "listening", "grammar", "vocabulary"] },
+        "term": { "type": "string" },
+        "transliteration": { "type": "string" },
+        "meaning": { "type": "string" },
+        "exampleSentence": { "type": "string" },
+        "grammarNote": { "type": "string" },
+        "sourceLessonId": { "type": "string" },
+        "sourceTopic": { "type": "string" },
+        "easeFactor": { "type": "number" },
+        "intervalDays": { "type": "integer" },
+        "repetitions": { "type": "integer" },
+        "lapses": { "type": "integer" },
+        "dueAtMillis": { "type": "integer" },
+        "lastRating": { "type": "string", "enum": ["new", "again", "hard", "good", "easy"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "language", "cardType", "skillType", "term", "meaning", "easeFactor", "intervalDays", "repetitions", "lapses", "dueAtMillis", "lastRating", "createdAt", "updatedAt"]
+    },
+    "ReviewSession": {
+      "title": "ReviewSession",
+      "description": "Completed quick-fire spaced repetition quiz session summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "language": { "type": "string", "enum": ["ru", "fr"] },
+        "dateKey": { "type": "string" },
+        "totalQuestions": { "type": "integer" },
+        "correctCount": { "type": "integer" },
+        "cardIdsReviewed": { "type": "array" },
+        "accuracyPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "language", "dateKey", "totalQuestions", "correctCount", "accuracyPercent", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user learning profile, preferences, streak stats, and independent skill levels."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/DailyLesson" },
+      "description": "Per-user adaptive daily lessons generated by Gemini."
+    },
+    "/users/{userId}/reviewCards/{cardId}": {
+      "schema": { "$ref": "#/entities/ReviewCard" },
+      "description": "Per-user spaced repetition cards extracted from past lessons."
+    },
+    "/users/{userId}/reviewSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ReviewSession" },
+      "description": "Per-user completed spaced repetition quiz sessions."
+    }
+  }
+}

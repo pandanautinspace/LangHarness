@@ -1,0 +1,6 @@
+{
+  "name": "Slovo & Mot",
+  "description": "Personalized daily Russian and French lessons powered by Gemini, adapting topics and difficulty to your level while tracking progress, streaks, and preferences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

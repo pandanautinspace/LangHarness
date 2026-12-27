@@ -1,0 +1,286 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidLanguage(lang) {
+      return lang in ['ru', 'fr'];
+    }
+
+    function isValidSkillType(skill) {
+      return skill in ['reading', 'writing', 'speaking', 'listening', 'grammar', 'vocabulary'];
+    }
+
+    function isValidSkillMap(m) {
+      return m is map &&
+             m.keys().hasAll(['reading', 'writing', 'speaking', 'listening', 'grammar', 'vocabulary']) &&
+             m.keys().hasOnly(['reading', 'writing', 'speaking', 'listening', 'grammar', 'vocabulary']) &&
+             m.reading is int && m.reading >= 0 && m.reading <= 600 &&
+             m.writing is int && m.writing >= 0 && m.writing <= 600 &&
+             m.speaking is int && m.speaking >= 0 && m.speaking <= 600 &&
+             m.listening is int && m.listening >= 0 && m.listening <= 600 &&
+             m.grammar is int && m.grammar >= 0 && m.grammar <= 600 &&
+             m.vocabulary is int && m.vocabulary >= 0 && m.vocabulary <= 600;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             isValidLanguage(data.activeLanguage) &&
+             data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 60 &&
+             data.onboardingDone is bool &&
+             isValidSkillMap(data.russianLevels) &&
+             isValidSkillMap(data.frenchLevels) &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+             (!('showTransliteration' in data) || data.showTransliteration is bool) &&
+             (!('showStressMarks' in data) || data.showStressMarks is bool) &&
+             (!('interests' in data) || (data.interests is list && data.interests.size() <= 12 && (data.interests.size() == 0 || data.interests[0] is string))) &&
+             (!('streakCount' in data) || (data.streakCount is int && data.streakCount >= 0 && data.streakCount <= 10000)) &&
+             (!('longestStreak' in data) || (data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000)) &&
+             (!('totalLessonsCompleted' in data) || (data.totalLessonsCompleted is int && data.totalLessonsCompleted >= 0 && data.totalLessonsCompleted <= 100000)) &&
+             (!('totalReviewsCompleted' in data) || (data.totalReviewsCompleted is int && data.totalReviewsCompleted >= 0 && data.totalReviewsCompleted <= 1000000)) &&
+             (!('lastCompletedDateKey' in data) || (data.lastCompletedDateKey is string && data.lastCompletedDateKey.size() <= 16)) &&
+             (!('aiStrategySummary' in data) || (data.aiStrategySummary is string && data.aiStrategySummary.size() <= 1000)) &&
+             (!('aiPromptDirectives' in data) || (data.aiPromptDirectives is string && data.aiPromptDirectives.size() <= 1500)) &&
+             (!('aiEncouragement' in data) || (data.aiEncouragement is string && data.aiEncouragement.size() <= 500)) &&
+             (!('recommendedFocusSkill' in data) || (data.recommendedFocusSkill is string && data.recommendedFocusSkill.size() <= 40)) &&
+             (!('strategyVersion' in data) || (data.strategyVersion is int && data.strategyVersion >= 0 && data.strategyVersion <= 10000)) &&
+             (!('xpTotal' in data) || (data.xpTotal is int && data.xpTotal >= 0 && data.xpTotal <= 10000000)) &&
+             (!('activeDateKeys' in data) || (data.activeDateKeys is list && data.activeDateKeys.size() <= 30 && (data.activeDateKeys.size() == 0 || data.activeDateKeys[0] is string))) &&
+             (!('reminderEnabled' in data) || data.reminderEnabled is bool) &&
+             (!('reminderHour' in data) || (data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyLesson(data, userId) {
+      return data.userId == userId &&
+             isValidLanguage(data.language) &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 16 &&
+             data.topicTitle is string && data.topicTitle.size() >= 1 && data.topicTitle.size() <= 160 &&
+             data.topicSummary is string && data.topicSummary.size() >= 1 && data.topicSummary.size() <= 600 &&
+             data.status in ['generated', 'in_progress', 'completed'] &&
+             (!('targetCefrSummary' in data) || (data.targetCefrSummary is string && data.targetCefrSummary.size() <= 160)) &&
+             (!('focusSkills' in data) || (data.focusSkills is list && data.focusSkills.size() <= 6 && (data.focusSkills.size() == 0 || data.focusSkills[0] is string))) &&
+             (!('estimatedMinutes' in data) || (data.estimatedMinutes is int && data.estimatedMinutes >= 1 && data.estimatedMinutes <= 60)) &&
+             (!('completedSections' in data) || (data.completedSections is list && data.completedSections.size() <= 8 && (data.completedSections.size() == 0 || data.completedSections[0] is string))) &&
+             (!('readingPassage' in data) || (data.readingPassage is map && data.readingPassage.size() <= 12)) &&
+             (!('listeningExercise' in data) || (data.listeningExercise is map && data.listeningExercise.size() <= 12)) &&
+             (!('grammarFocus' in data) || (data.grammarFocus is map && data.grammarFocus.size() <= 12)) &&
+             (!('writingPrompt' in data) || (data.writingPrompt is map && data.writingPrompt.size() <= 10)) &&
+             (!('speakingPrompt' in data) || (data.speakingPrompt is map && data.speakingPrompt.size() <= 10)) &&
+             (!('challengingItems' in data) || (data.challengingItems is list && data.challengingItems.size() <= 15)) &&
+             (!('writingScore' in data) || (data.writingScore is int && data.writingScore >= 0 && data.writingScore <= 100)) &&
+             (!('speakingScore' in data) || (data.speakingScore is int && data.speakingScore >= 0 && data.speakingScore <= 100)) &&
+             (!('overallScore' in data) || (data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100)) &&
+             (!('userWritingSubmission' in data) || (data.userWritingSubmission is string && data.userWritingSubmission.size() <= 2000)) &&
+             (!('userWritingFeedback' in data) || (data.userWritingFeedback is string && data.userWritingFeedback.size() <= 2500)) &&
+             (!('userSpeakingTranscript' in data) || (data.userSpeakingTranscript is string && data.userSpeakingTranscript.size() <= 1500)) &&
+             (!('userSpeakingFeedback' in data) || (data.userSpeakingFeedback is string && data.userSpeakingFeedback.size() <= 2500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReviewCard(data, userId) {
+      return data.userId == userId &&
+             isValidLanguage(data.language) &&
+             data.cardType in ['vocab', 'phrase', 'grammar'] &&
+             isValidSkillType(data.skillType) &&
+             data.term is string && data.term.size() >= 1 && data.term.size() <= 240 &&
+             (!('transliteration' in data) || (data.transliteration is string && data.transliteration.size() <= 240)) &&
+             data.meaning is string && data.meaning.size() >= 1 && data.meaning.size() <= 400 &&
+             (!('exampleSentence' in data) || (data.exampleSentence is string && data.exampleSentence.size() <= 500)) &&
+             (!('grammarNote' in data) || (data.grammarNote is string && data.grammarNote.size() <= 600)) &&
+             (!('sourceLessonId' in data) || (data.sourceLessonId is string && data.sourceLessonId.size() <= 128)) &&
+             (!('sourceTopic' in data) || (data.sourceTopic is string && data.sourceTopic.size() <= 160)) &&
+             data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 4.0 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 3650 &&
+             data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 1000 &&
+             data.lapses is int && data.lapses >= 0 && data.lapses <= 1000 &&
+             data.dueAtMillis is int && data.dueAtMillis >= 0 &&
+             data.lastRating in ['new', 'again', 'hard', 'good', 'easy'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReviewSession(data, userId) {
+      return data.userId == userId &&
+             isValidLanguage(data.language) &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 16 &&
+             data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 30 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= data.totalQuestions &&
+             data.accuracyPercent is int && data.accuracyPercent >= 0 && data.accuracyPercent <= 100 &&
+             (!('cardIdsReviewed' in data) || (data.cardIdsReviewed is list && data.cardIdsReviewed.size() <= 30 && (data.cardIdsReviewed.size() == 0 || data.cardIdsReviewed[0] is string))) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'activeLanguage', 'dailyGoalMinutes', 'onboardingDone', 'russianLevels', 'frenchLevels', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'activeLanguage', 'dailyGoalMinutes',
+                         'showTransliteration', 'showStressMarks', 'interests',
+                         'streakCount', 'longestStreak', 'totalLessonsCompleted',
+                         'totalReviewsCompleted', 'lastCompletedDateKey',
+                         'aiStrategySummary', 'aiPromptDirectives', 'aiEncouragement',
+                         'recommendedFocusSkill', 'strategyVersion', 'xpTotal',
+                         'activeDateKeys', 'reminderEnabled', 'reminderHour',
+                         'russianLevels', 'frenchLevels', 'onboardingDone',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'activeLanguage', 'dailyGoalMinutes',
+                         'showTransliteration', 'showStressMarks', 'interests',
+                         'streakCount', 'longestStreak', 'totalLessonsCompleted',
+                         'totalReviewsCompleted', 'lastCompletedDateKey',
+                         'aiStrategySummary', 'aiPromptDirectives', 'aiEncouragement',
+                         'recommendedFocusSkill', 'strategyVersion', 'xpTotal',
+                         'activeDateKeys', 'reminderEnabled', 'reminderHour',
+                         'russianLevels', 'frenchLevels', 'onboardingDone',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /lessons/{lessonId} {
+        allow get: if isOwner(userId) && isValidId(lessonId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         incoming().keys().hasAll(['userId', 'language', 'dateKey', 'topicTitle', 'topicSummary', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'language', 'dateKey', 'topicTitle', 'topicSummary',
+                           'targetCefrSummary', 'focusSkills', 'estimatedMinutes', 'status',
+                           'completedSections', 'readingPassage', 'listeningExercise',
+                           'grammarFocus', 'writingPrompt', 'speakingPrompt', 'challengingItems',
+                           'writingScore', 'speakingScore', 'overallScore',
+                           'userWritingSubmission', 'userWritingFeedback',
+                           'userSpeakingTranscript', 'userSpeakingFeedback',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyLesson(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(lessonId) &&
+                         isValidDailyLesson(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (existing().status != 'completed' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'status', 'completedSections',
+                              'writingScore', 'speakingScore', 'overallScore',
+                              'userWritingSubmission', 'userWritingFeedback',
+                              'userSpeakingTranscript', 'userSpeakingFeedback',
+                              'updatedAt'
+                            ])) ||
+                           (existing().status == 'completed' &&
+                            incoming().status == 'completed' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'writingScore', 'speakingScore', 'overallScore',
+                              'userWritingSubmission', 'userWritingFeedback',
+                              'userSpeakingTranscript', 'userSpeakingFeedback',
+                              'updatedAt'
+                            ]))
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(lessonId);
+      }
+
+      match /reviewCards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'language', 'cardType', 'skillType', 'term', 'meaning',
+                           'easeFactor', 'intervalDays', 'repetitions', 'lapses',
+                           'dueAtMillis', 'lastRating', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'language', 'cardType', 'skillType', 'term',
+                           'transliteration', 'meaning', 'exampleSentence', 'grammarNote',
+                           'sourceLessonId', 'sourceTopic', 'easeFactor', 'intervalDays',
+                           'repetitions', 'lapses', 'dueAtMillis', 'lastRating',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidReviewCard(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidReviewCard(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'easeFactor', 'intervalDays', 'repetitions', 'lapses',
+                           'dueAtMillis', 'lastRating', 'exampleSentence', 'grammarNote',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      match /reviewSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'language', 'dateKey', 'totalQuestions',
+                           'correctCount', 'accuracyPercent', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'language', 'dateKey', 'totalQuestions',
+                           'correctCount', 'cardIdsReviewed', 'accuracyPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidReviewSession(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}
