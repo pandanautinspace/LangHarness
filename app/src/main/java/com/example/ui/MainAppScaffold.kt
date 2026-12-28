@@ -160,6 +160,9 @@ fun MainAppScaffold(
                     onEvaluateSpeaking = { transcript ->
                         viewModel.evaluateSpeaking(profile, openLesson, transcript)
                     },
+                    onEvaluateSpeakingAudio = { wavBytes ->
+                        viewModel.evaluateSpeakingAudio(profile, openLesson, wavBytes)
+                    },
                     onCompleteLesson = { rOk, lOk, gOk ->
                         viewModel.completeLesson(profile, openLesson, rOk, lOk, gOk)
                     }

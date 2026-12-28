@@ -288,7 +288,8 @@ class LearningViewModel(
                     writingLevel = writingLevel,
                     promptInstruction = prompt.instruction,
                     sampleAnswer = prompt.sampleAnswer,
-                    learnerSubmission = submission.trim()
+                    learnerSubmission = submission.trim(),
+                    customPromptDirectives = profile.aiPromptDirectives
                 )
                 _writingEvalState.value = AsyncActionState.Success(eval)
                 repository.saveWritingEvaluation(
@@ -326,9 +327,50 @@ class LearningViewModel(
         }
     }
 
+    fun evaluateSpeakingAudio(profile: UserProfile, lesson: DailyLesson, wavBytes: ByteArray) {
+        if (wavBytes.isEmpty()) {
+            _toastMessage.value = "Record your voice first."
+            return
+        }
+        val language = lesson.studyLanguage()
+        val speakingLevel = CefrLevel.fromScore(profile.levelsFor(language)[SkillType.SPEAKING.key] ?: 30)
+        val prompt = lesson.speaking()
+        viewModelScope.launch {
+            _speakingEvalState.value = AsyncActionState.Loading
+            try {
+                val eval = aiService.evaluateSpeakingAudio(
+                    language = language,
+                    speakingLevel = speakingLevel,
+                    targetPhrase = prompt.targetPhrase,
+                    wavAudioBytes = wavBytes,
+                    customPromptDirectives = profile.aiPromptDirectives
+                )
+                _speakingEvalState.value = AsyncActionState.Success(eval)
+                repository.saveSpeakingEvaluation(
+                    lessonId = lesson.id,
+                    transcript = eval.heardTranscript.ifBlank { "(audio recording)" },
+                    score = eval.score,
+                    feedback = formatSpeakingFeedback(eval),
+                    currentSections = lesson.completedSections,
+                    currentStatus = lesson.status
+                )
+            } catch (e: TimeoutCancellationException) {
+                Log.e(TAG, "Audio speaking eval timed out", e)
+                _speakingEvalState.value = AsyncActionState.Error("Evaluation timed out. Please retry.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Audio speaking eval failed", e)
+                _speakingEvalState.value = AsyncActionState.Error(
+                    e.localizedMessage ?: "Failed to evaluate recorded audio."
+                )
+            }
+        }
+    }
+
     fun evaluateSpeaking(profile: UserProfile, lesson: DailyLesson, transcript: String) {
         if (transcript.isBlank()) {
-            _toastMessage.value = "Speak or type your phrase first."
+            _toastMessage.value = "Record your voice or type your phrase first."
             return
         }
         val language = lesson.studyLanguage()
@@ -341,17 +383,15 @@ class LearningViewModel(
                     language = language,
                     speakingLevel = speakingLevel,
                     targetPhrase = prompt.targetPhrase,
-                    spokenTranscript = transcript.trim()
+                    spokenTranscript = transcript.trim(),
+                    customPromptDirectives = profile.aiPromptDirectives
                 )
                 _speakingEvalState.value = AsyncActionState.Success(eval)
                 repository.saveSpeakingEvaluation(
                     lessonId = lesson.id,
                     transcript = transcript.trim(),
                     score = eval.score,
-                    feedback = buildString {
-                        append(eval.feedback)
-                        if (eval.pronunciationTip.isNotBlank()) append("\n\nTip: ${eval.pronunciationTip}")
-                    },
+                    feedback = formatSpeakingFeedback(eval),
                     currentSections = lesson.completedSections,
                     currentStatus = lesson.status
                 )
@@ -367,6 +407,16 @@ class LearningViewModel(
                 )
             }
         }
+    }
+
+    private fun formatSpeakingFeedback(eval: SpeakingEvaluation): String = buildString {
+        append("Pronunciation ${eval.pronunciationScore}% • Accuracy ${eval.accuracyScore}% • Fluency ${eval.fluencyScore}%\n\n")
+        append(eval.feedback)
+        if (eval.wordIssues.isNotEmpty()) {
+            append("\n\nWord notes:\n")
+            eval.wordIssues.forEach { append("• $it\n") }
+        }
+        if (eval.pronunciationTip.isNotBlank()) append("\nTip: ${eval.pronunciationTip}")
     }
 
     fun completeLesson(
@@ -422,7 +472,8 @@ class LearningViewModel(
                 val quiz = aiService.generateQuickFireQuiz(
                     language = language,
                     levels = profile.levelsFor(language),
-                    dueCards = due
+                    dueCards = due,
+                    customPromptDirectives = profile.aiPromptDirectives
                 )
                 if (quiz.questions.isEmpty()) {
                     _quizGenState.value = AsyncActionState.Error("Could not create quiz questions. Try again.")
@@ -560,7 +611,8 @@ class LearningViewModel(
                     interests = profile.interests,
                     pastedText = pastedText.trim(),
                     topicIdea = topicIdea.trim(),
-                    showStressMarks = profile.showStressMarks
+                    showStressMarks = profile.showStressMarks,
+                    customPromptDirectives = profile.aiPromptDirectives
                 )
                 _breakdownState.value = AsyncActionState.Success(breakdown)
             } catch (e: TimeoutCancellationException) {

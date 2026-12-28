@@ -487,6 +487,62 @@ fun ProgressScreen(
                     }
                 }
 
+                // Live Coach Touchpoint Transparency Card
+                item {
+                    val hasDirectives = profile.aiPromptDirectives.isNotBlank()
+                    val hasEncouragement = profile.aiEncouragement.isNotBlank()
+                    Surface(
+                        modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Where Coach v${profile.strategyVersion} applies", style = MaterialTheme.typography.titleSmall)
+                                if (profile.recommendedFocusSkill.isNotBlank()) {
+                                    Surface(shape = RoundedCornerShape(50), color = accent.copy(alpha = 0.14f)) {
+                                        Text(
+                                            text = "Focus: ${profile.recommendedFocusSkill.replaceFirstChar { it.uppercase() }}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = accent,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            val touchpoints = listOf(
+                                "Daily lessons" to hasDirectives,
+                                "Writing evaluation" to hasDirectives,
+                                "Speaking audio coach" to hasDirectives,
+                                "Quick-fire SRS quizzes" to hasDirectives,
+                                "Real Content Lab" to hasDirectives,
+                                "Streak notifications" to hasEncouragement
+                            )
+                            touchpoints.forEach { (label, active) ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.bodySmall)
+                                    Text(
+                                        text = if (active) "Active" else "Default",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (active) SageGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // Real Content Breakdown shortcut
                 item {
                     Surface(

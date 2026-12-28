@@ -46,7 +46,13 @@ data class SpeakingEvaluation(
     val score: Int,
     val feedback: String,
     val pronunciationTip: String,
-    val encouragement: String
+    val encouragement: String,
+    val heardTranscript: String = "",
+    val pronunciationScore: Int = score,
+    val accuracyScore: Int = score,
+    val fluencyScore: Int = score,
+    val wordIssues: List<String> = emptyList(),
+    val gradedFromAudio: Boolean = false
 )
 
 @Keep

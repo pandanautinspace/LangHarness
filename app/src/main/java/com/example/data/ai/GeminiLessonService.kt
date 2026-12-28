@@ -23,11 +23,13 @@ import com.example.data.model.WritingPrompt
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
 import com.google.firebase.ai.type.Schema
 import com.google.firebase.ai.type.ServerException
 import com.google.firebase.ai.type.ThinkingLevel
+import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
 import kotlinx.coroutines.CancellationException
@@ -162,10 +164,18 @@ class GeminiLessonService {
 
     private val speakingEvalSchema = Schema.obj(
         properties = mapOf(
-            "score" to Schema.integer("Score from 0 to 100"),
-            "feedback" to Schema.string("Clear comparison of learner transcript versus target phrase"),
-            "pronunciationTip" to Schema.string("Actionable tip on stress, accent, liaison, or tricky sounds"),
-            "encouragement" to Schema.string("Short positive closing sentence")
+            "score" to Schema.integer("Overall speaking score from 0 to 100"),
+            "heardTranscript" to Schema.string("Exact transcription of what the learner actually spoke in the audio (or empty if unintelligible/silence)"),
+            "pronunciationScore" to Schema.integer("Phonetics, stress, accent, and sound quality score 0 to 100"),
+            "accuracyScore" to Schema.integer("Word/grammar accuracy vs target phrase score 0 to 100"),
+            "fluencyScore" to Schema.integer("Pace, rhythm, liaison, and natural flow score 0 to 100"),
+            "wordIssues" to Schema.array(
+                Schema.string(),
+                "0 to 4 concise notes on specific words/syllables mispronounced, missed, or nailed"
+            ),
+            "feedback" to Schema.string("Specific, honest evaluation grounded in what was actually heard"),
+            "pronunciationTip" to Schema.string("Actionable tip targeting the biggest phonetic gap heard (e.g., Russian vowel reduction/stress/palatalization or French nasal vowels/liaison/silent letters)"),
+            "encouragement" to Schema.string("Short genuine closing sentence")
         )
     )
 
@@ -316,6 +326,47 @@ class GeminiLessonService {
         return buffer.toString()
     }
 
+    private suspend fun streamContentWithFallback(
+        primary: GenerativeModel,
+        fallback: GenerativeModel,
+        input: Content
+    ): String {
+        try {
+            return withTimeout(PRIMARY_TIMEOUT_MS) {
+                collectStreamContent(primary, input)
+            }
+        } catch (e: TimeoutCancellationException) {
+            currentCoroutineContext().ensureActive()
+            Log.w(TAG, "Primary multimodal model timed out after ${PRIMARY_TIMEOUT_MS}ms; failing over to $FALLBACK_MODEL", e)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!isTransientAiFailure(e)) throw e
+            Log.w(TAG, "Primary multimodal model transient error; failing over to $FALLBACK_MODEL", e)
+        }
+        return withTimeout(FALLBACK_TIMEOUT_MS) {
+            collectStreamContent(fallback, input)
+        }
+    }
+
+    private suspend fun collectStreamContent(model: GenerativeModel, input: Content): String {
+        val buffer = StringBuilder()
+        model.generateContentStream(input).collect { chunk ->
+            val delta = chunk.text
+            if (!delta.isNullOrEmpty()) {
+                buffer.append(delta)
+            }
+        }
+        return buffer.toString()
+    }
+
+    private fun coachDirectiveBlock(customPromptDirectives: String): String =
+        if (customPromptDirectives.isNotBlank()) {
+            "\nSELF-EVOLVED COACH DIRECTIVES (learned from this learner's past sessions — follow closely):\n$customPromptDirectives\n"
+        } else {
+            ""
+        }
+
     // --- 1. Daily Adaptive Multi-Skill Lesson Generation ---
 
     suspend fun generateDailyLesson(
@@ -450,7 +501,8 @@ class GeminiLessonService {
         writingLevel: CefrLevel,
         promptInstruction: String,
         sampleAnswer: String,
-        learnerSubmission: String
+        learnerSubmission: String,
+        customPromptDirectives: String = ""
     ): WritingEvaluation {
         val prompt = """
             You are a warm, precise ${language.displayName} writing coach.
@@ -458,7 +510,7 @@ class GeminiLessonService {
             Prompt given to learner: $promptInstruction
             Reference example: $sampleAnswer
             Learner's submission: $learnerSubmission
-
+            ${coachDirectiveBlock(customPromptDirectives)}
             Evaluate accurately for their level:
             - Score 0-100 fairly (reward clear communication at A1/A2 while gently fixing errors).
             - Provide correctedText in natural ${language.displayName}.
@@ -480,36 +532,93 @@ class GeminiLessonService {
         )
     }
 
-    // --- 3. Speaking Evaluation ---
+    // --- 3. Multimodal Speaking Evaluation (Real Audio -> Gemini) ---
 
+    suspend fun evaluateSpeakingAudio(
+        language: StudyLanguage,
+        speakingLevel: CefrLevel,
+        targetPhrase: String,
+        wavAudioBytes: ByteArray,
+        customPromptDirectives: String = ""
+    ): SpeakingEvaluation {
+        val languagePhonetics = if (language == StudyLanguage.RUSSIAN) {
+            "word stress placement, vowel reduction (akanie/ikanie), hard vs soft consonants (palatalization), final consonant devoicing, and natural sentence intonation"
+        } else {
+            "nasal vowels (an/on/in/un), silent final consonants, liaisons/enchaînement, uvular 'r', rounded vowels (u vs ou), and even syllable rhythm"
+        }
+
+        val promptText = """
+            You are a strict, perceptive native ${language.displayName} pronunciation coach listening DIRECTLY to the learner's voice recording.
+            Learner Speaking CEFR Level: ${speakingLevel.code} (${speakingLevel.title}).
+            Target phrase they were trying to say: "$targetPhrase"
+            ${coachDirectiveBlock(customPromptDirectives)}
+            IMPORTANT GRADING RULES:
+            - Judge what you ACTUALLY HEAR in the attached audio — do NOT assume they said the target phrase correctly.
+            - If the recording is silent, mostly noise, wrong language, or cut off, score it low (0-25), set heardTranscript accordingly, and clearly explain what happened.
+            - Listen closely for $languagePhonetics.
+            - Transcribe faithfully in heardTranscript using ${language.displayName} script (never auto-fix mistakes in the transcript).
+            - Score strictly and honestly:
+              - pronunciationScore (0-100): phonetic clarity, stress, accent, sound accuracy.
+              - accuracyScore (0-100): words/endings matched vs target phrase.
+              - fluencyScore (0-100): natural pace, rhythm, minimal awkward hesitation.
+              - score (0-100): overall weighted score (pronunciation 50%, accuracy 30%, fluency 20%).
+            - In wordIssues, list 0-4 short concrete items naming the exact word or syllable (e.g. "word → issue or nailed it").
+            - Give 1 concrete pronunciationTip targeting the SINGLE highest-impact sound issue you heard.
+            - Keep feedback crisp, fair, and encouraging without inflating scores.
+        """.trimIndent()
+
+        val input = content {
+            inlineData(wavAudioBytes, "audio/wav")
+            text(promptText)
+        }
+
+        val rawJson = streamContentWithFallback(primarySpeakingModel, fallbackSpeakingModel, input)
+        if (rawJson.isBlank()) throw IllegalStateException("Gemini returned an empty speaking evaluation.")
+
+        return parseSpeakingEvaluation(JSONObject(rawJson), gradedFromAudio = true)
+    }
+
+    // Text fallback only when microphone is unavailable
     suspend fun evaluateSpeaking(
         language: StudyLanguage,
         speakingLevel: CefrLevel,
         targetPhrase: String,
-        spokenTranscript: String
+        spokenTranscript: String,
+        customPromptDirectives: String = ""
     ): SpeakingEvaluation {
         val prompt = """
-            You are an encouraging ${language.displayName} speaking and pronunciation coach.
+            You are a ${language.displayName} speaking coach. Note: NO audio was attached — you only have the learner's typed phrase.
             Learner Speaking CEFR Level: ${speakingLevel.code} (${speakingLevel.title}).
-            Target phrase: $targetPhrase
-            Speech recognition transcript of learner (may have minor STT punctuation quirks): $spokenTranscript
-
-            Evaluate clearly and concisely:
-            - Score 0-100 comparing accuracy and completeness.
-            - Explain any missed or substituted words in feedback.
-            - Give 1 concrete pronunciationTip (e.g., Russian vowel reduction/stress or French liaison/nasal vowels/silent final letters).
-            - End with 1 short encouraging sentence.
+            Target phrase: "$targetPhrase"
+            Typed phrase: "$spokenTranscript"
+            ${coachDirectiveBlock(customPromptDirectives)}
+            Be transparent in feedback that pronunciation audio wasn't heard, so scores reflect text accuracy only:
+            - Set heardTranscript to the exact typed phrase.
+            - Score accuracyScore honestly comparing words/forms/diacritics.
+            - Set pronunciationScore equal to accuracyScore and fluencyScore equal to accuracyScore.
+            - List any missed/wrong words in wordIssues.
+            - Give 1 helpful pronunciationTip for practicing this phrase aloud.
         """.trimIndent()
 
         val rawJson = streamJsonWithFallback(primarySpeakingModel, fallbackSpeakingModel, prompt)
         if (rawJson.isBlank()) throw IllegalStateException("Gemini returned an empty speaking evaluation.")
 
-        val obj = JSONObject(rawJson)
+        return parseSpeakingEvaluation(JSONObject(rawJson), gradedFromAudio = false)
+    }
+
+    private fun parseSpeakingEvaluation(obj: JSONObject, gradedFromAudio: Boolean): SpeakingEvaluation {
+        val overall = obj.optInt("score", 65).coerceIn(0, 100)
         return SpeakingEvaluation(
-            score = obj.optInt("score", 75).coerceIn(0, 100),
+            score = overall,
             feedback = obj.optString("feedback"),
             pronunciationTip = obj.optString("pronunciationTip"),
-            encouragement = obj.optString("encouragement")
+            encouragement = obj.optString("encouragement"),
+            heardTranscript = obj.optString("heardTranscript"),
+            pronunciationScore = obj.optInt("pronunciationScore", overall).coerceIn(0, 100),
+            accuracyScore = obj.optInt("accuracyScore", overall).coerceIn(0, 100),
+            fluencyScore = obj.optInt("fluencyScore", overall).coerceIn(0, 100),
+            wordIssues = parseStringList(obj.optJSONArray("wordIssues")).take(4),
+            gradedFromAudio = gradedFromAudio
         )
     }
 
@@ -518,7 +627,8 @@ class GeminiLessonService {
     suspend fun generateQuickFireQuiz(
         language: StudyLanguage,
         levels: Map<String, Int>,
-        dueCards: List<ReviewCard>
+        dueCards: List<ReviewCard>,
+        customPromptDirectives: String = ""
     ): ReviewQuiz {
         val selected = dueCards.take(6)
         val cardsBlock = selected.joinToString("\n") { card ->
@@ -538,7 +648,7 @@ class GeminiLessonService {
         val prompt = """
             Build a fast, varied daily spaced-repetition quick-fire quiz in ${language.displayName} from these review cards extracted from the learner's past lessons.
             Learner independent skill levels: $levelSummary.
-
+            ${coachDirectiveBlock(customPromptDirectives)}
             Cards to test (create EXACTLY 1 question per card using its exact cardId):
             $cardsBlock
 
@@ -656,7 +766,8 @@ class GeminiLessonService {
         interests: List<String>,
         pastedText: String,
         topicIdea: String,
-        showStressMarks: Boolean
+        showStressMarks: Boolean,
+        customPromptDirectives: String = ""
     ): RealContentBreakdown {
         val taskSection = if (pastedText.isNotBlank()) {
             """
@@ -678,6 +789,7 @@ class GeminiLessonService {
             You are a bilingual literary tutor breaking down real ${language.displayName} content for a learner at Reading CEFR ${readingLevel.code}.
             $taskSection
             $translitRule
+            ${coachDirectiveBlock(customPromptDirectives)}
             Break the passage into 4-6 clear sentence objects with original, transliteration, natural English translation, and a concise grammar/idiom/style note.
             Extract 4-5 high-value challenging words, idioms, or grammar patterns into keyItems for spaced repetition.
         """.trimIndent()

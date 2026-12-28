@@ -31,7 +31,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SlowMotionVideo
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Visibility
@@ -41,6 +43,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -48,6 +51,7 @@ import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -88,6 +92,7 @@ fun LessonScreen(
     onMarkSection: (String) -> Unit,
     onEvaluateWriting: (String) -> Unit,
     onEvaluateSpeaking: (String) -> Unit,
+    onEvaluateSpeakingAudio: (ByteArray) -> Unit,
     onCompleteLesson: (readingOk: Boolean, listeningOk: Boolean, grammarOk: Boolean) -> Unit
 ) {
     BackHandler { onBack() }
@@ -109,6 +114,7 @@ fun LessonScreen(
 
     var writingDraft by remember(lesson.id) { mutableStateOf(lesson.userWritingSubmission) }
     var speakingTranscript by remember(lesson.id) { mutableStateOf(lesson.userSpeakingTranscript) }
+    var showTextFallback by remember(lesson.id) { mutableStateOf(false) }
     var micPermissionError by remember { mutableStateOf<String?>(null) }
 
     val micPermissionLauncher = rememberLauncherForActivityResult(
@@ -116,13 +122,12 @@ fun LessonScreen(
     ) { granted ->
         if (granted) {
             micPermissionError = null
-            audio.startListening(
-                localeTag = language.localeTag,
-                onResult = { result -> speakingTranscript = result },
+            audio.startRecording(
                 onError = { msg -> micPermissionError = msg }
             )
         } else {
-            micPermissionError = "Microphone permission declined. You can type what you said below for Gemini feedback."
+            micPermissionError = "Microphone permission declined. You can type what you said below instead."
+            showTextFallback = true
         }
     }
 
@@ -468,9 +473,13 @@ fun LessonScreen(
                     }
 
                     4 -> {
-                        // SPEAKING
-                        EditorialCard(title = "Speak aloud", badge = "SPEAKING", accent = accent) {
-                            Text(speaking.instruction, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        // SPEAKING (Direct Audio -> Gemini Multimodal Pronunciation Coaching)
+                        EditorialCard(title = "Speak aloud", badge = "SPEAKING • REAL AUDIO", accent = accent) {
+                            Text(
+                                text = "${speaking.instruction} Gemini listens directly to your recording to judge stress, sounds, accuracy, and rhythm.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                             Spacer(modifier = Modifier.height(10.dp))
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
@@ -487,7 +496,7 @@ fun LessonScreen(
                             }
                             if (speaking.phoneticTip.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text("Pronunciation tip: ${speaking.phoneticTip}", style = MaterialTheme.typography.bodySmall, color = accent)
+                                Text("Pronunciation focus: ${speaking.phoneticTip}", style = MaterialTheme.typography.bodySmall, color = accent)
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Row(
@@ -502,13 +511,13 @@ fun LessonScreen(
                                 ) {
                                     Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Model audio")
+                                    Text("Model slow")
                                 }
 
                                 Button(
                                     onClick = {
-                                        if (audio.isListening) {
-                                            audio.stopListening()
+                                        if (audio.isRecording) {
+                                            audio.stopRecording()
                                         } else {
                                             val hasPerm = ContextCompat.checkSelfPermission(
                                                 context,
@@ -516,9 +525,7 @@ fun LessonScreen(
                                             ) == PackageManager.PERMISSION_GRANTED
                                             if (hasPerm) {
                                                 micPermissionError = null
-                                                audio.startListening(
-                                                    localeTag = language.localeTag,
-                                                    onResult = { result -> speakingTranscript = result },
+                                                audio.startRecording(
                                                     onError = { msg -> micPermissionError = msg }
                                                 )
                                             } else {
@@ -527,7 +534,7 @@ fun LessonScreen(
                                         }
                                     },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (audio.isListening) MaterialTheme.colorScheme.error else accent
+                                        containerColor = if (audio.isRecording) MaterialTheme.colorScheme.error else accent
                                     ),
                                     shape = RoundedCornerShape(14.dp),
                                     modifier = Modifier
@@ -536,33 +543,94 @@ fun LessonScreen(
                                         .testTag("speak_mic_button")
                                 ) {
                                     Icon(
-                                        imageVector = if (audio.isListening) Icons.Filled.Stop else Icons.Filled.Mic,
+                                        imageVector = if (audio.isRecording) Icons.Filled.Stop else Icons.Filled.Mic,
                                         contentDescription = null,
                                         modifier = Modifier.size(20.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(if (audio.isListening) "Stop" else "Tap to speak")
+                                    Text(if (audio.isRecording) "Stop (${audio.recordingSeconds}s)" else if (audio.hasRecording) "Re-record" else "Record voice")
                                 }
                             }
 
-                            if (micPermissionError != null) {
+                            if (audio.isRecording) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = "Listening... speak clearly at natural pace (max 20s)",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                    LinearProgressIndicator(
+                                        progress = { audio.recordingLevel.coerceIn(0.04f, 1f) },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(8.dp)
+                                            .clip(RoundedCornerShape(50)),
+                                        color = MaterialTheme.colorScheme.error,
+                                        trackColor = MaterialTheme.colorScheme.surfaceVariant
+                                    )
+                                }
+                            }
+
+                            if (audio.hasRecording && !audio.isRecording) {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = {
+                                                if (audio.isPlayingRecording) audio.stopPlayingRecording()
+                                                else audio.playRecording()
+                                            },
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.height(48.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = if (audio.isPlayingRecording) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                                                contentDescription = "Play my recording",
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(if (audio.isPlayingRecording) "Stop" else "Play mine")
+                                        }
+                                        Text(
+                                            text = "${audio.recordingSeconds.coerceAtLeast(1)}s clip ready",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        IconButton(onClick = { audio.clearRecording() }) {
+                                            Icon(Icons.Filled.DeleteOutline, contentDescription = "Clear recording")
+                                        }
+                                    }
+                                }
+                            }
+
+                            val displayError = micPermissionError ?: audio.speechError
+                            if (displayError != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text(micPermissionError!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                Text(displayError, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))
-                            OutlinedTextField(
-                                value = speakingTranscript,
-                                onValueChange = { speakingTranscript = it },
-                                label = { Text("Captured speech (or type if mic unavailable)") },
-                                modifier = Modifier.fillMaxWidth().testTag("speaking_transcript_field"),
-                                shape = RoundedCornerShape(14.dp)
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
                             val loading = speakingEvalState is AsyncActionState.Loading
                             Button(
-                                onClick = { onEvaluateSpeaking(speakingTranscript) },
-                                enabled = !loading && speakingTranscript.isNotBlank(),
+                                onClick = {
+                                    val wav = audio.getRecordedWavBytes()
+                                    if (wav != null && wav.isNotEmpty()) {
+                                        onEvaluateSpeakingAudio(wav)
+                                    } else {
+                                        onEvaluateSpeaking(speakingTranscript)
+                                    }
+                                },
+                                enabled = !loading && !audio.isRecording && (audio.hasRecording || speakingTranscript.isNotBlank()),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                                 shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier
@@ -573,23 +641,38 @@ fun LessonScreen(
                                 if (loading) {
                                     CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text("Analyzing...")
+                                    Text("Listening & analyzing...")
                                 } else {
-                                    Text("Evaluate pronunciation with Gemini")
+                                    Text(if (audio.hasRecording) "Judge my pronunciation with Gemini" else "Check typed phrase")
                                 }
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = if (showTextFallback) "Hide typed fallback" else "No mic? Type what you said instead",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .clickable { showTextFallback = !showTextFallback }
+                                    .padding(vertical = 8.dp)
+                            )
+                            if (showTextFallback) {
+                                OutlinedTextField(
+                                    value = speakingTranscript,
+                                    onValueChange = { speakingTranscript = it },
+                                    label = { Text("Typed phrase (text-only check)") },
+                                    modifier = Modifier.fillMaxWidth().testTag("speaking_transcript_field"),
+                                    shape = RoundedCornerShape(14.dp)
+                                )
                             }
                         }
 
                         when (speakingEvalState) {
                             is AsyncActionState.Success -> {
-                                val eval = speakingEvalState.data
-                                FeedbackCard(
-                                    score = eval.score,
-                                    primaryHeading = "Pronunciation coaching",
-                                    primaryText = eval.encouragement,
-                                    feedback = eval.feedback,
-                                    tip = eval.pronunciationTip,
-                                    savedCardsCount = 0
+                                SpeakingFeedbackCard(
+                                    eval = speakingEvalState.data,
+                                    targetPhrase = speaking.targetPhrase
                                 )
                             }
                             is AsyncActionState.Error -> {
@@ -853,6 +936,126 @@ private fun FeedbackCard(
                     color = SageGreen
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SpeakingFeedbackCard(
+    eval: SpeakingEvaluation,
+    targetPhrase: String
+) {
+    val badgeColor = when {
+        eval.score >= 80 -> SageGreen
+        eval.score >= 55 -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.error
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        color = badgeColor.copy(alpha = 0.08f),
+        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.35f))
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = if (eval.gradedFromAudio) "Audio pronunciation report" else "Text-only check",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = badgeColor
+                    )
+                    Text(
+                        text = if (eval.gradedFromAudio) "Graded directly from your voice" else "No audio attached",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(badgeColor)
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                ) {
+                    Text("${eval.score}%", style = MaterialTheme.typography.labelLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            if (eval.gradedFromAudio) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    MiniScorePill("Pronunciation", eval.pronunciationScore, Modifier.weight(1f))
+                    MiniScorePill("Accuracy", eval.accuracyScore, Modifier.weight(1f))
+                    MiniScorePill("Fluency", eval.fluencyScore, Modifier.weight(1f))
+                }
+            }
+
+            if (eval.heardTranscript.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = if (eval.gradedFromAudio) "What Gemini actually heard:" else "Submitted text:",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(eval.heardTranscript, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        Text("Target: $targetPhrase", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            Text(eval.feedback, style = MaterialTheme.typography.bodyMedium)
+
+            if (eval.wordIssues.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Word-by-word notes", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                    eval.wordIssues.forEach { issue ->
+                        Text("• $issue", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            if (eval.pronunciationTip.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                ) {
+                    Text(
+                        text = "Tip: ${eval.pronunciationTip}",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
+
+            if (eval.encouragement.isNotBlank()) {
+                Text(eval.encouragement, style = MaterialTheme.typography.bodySmall, color = badgeColor, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniScorePill(label: String, score: Int, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("$score%", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
