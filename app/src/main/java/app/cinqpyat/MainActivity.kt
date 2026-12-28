@@ -25,6 +25,8 @@ sealed interface Screen {
     data class Place(val lang: Lang, val then: Chapter?) : Screen
     data class Learn(val session: Session) : Screen
     data class Done(val session: Session) : Screen
+    data class Running(val run: Run) : Screen
+    data class Finished(val run: Run) : Screen
 }
 
 /** Outlives rotation, so turning the phone doesn't restart a lesson. */
@@ -69,8 +71,26 @@ class MainActivity : ComponentActivity() {
     /** A tapped reminder goes straight into the lesson, unless one is already under way. */
     private fun open(intent: Intent?) {
         val lang = Lang.of(intent?.getStringExtra(EXTRA_LANG)) ?: return
-        if (app.store.welcomed && nav.screen !is Screen.Learn) learn(lang, null)
+        // Remember which kind of reminder worked, once per tap.
+        intent?.getStringExtra(EXTRA_NUDGE)?.let { n -> Nudge.entries.firstOrNull { it.name == n } }?.let { app.store.edit { nudges.getOrPut(it) { IntArray(2) }[1]++ } }
+        intent?.removeExtra(EXTRA_NUDGE)
+        if (app.store.welcomed && nav.screen !is Screen.Learn && nav.screen !is Screen.Running) start(lang)
     }
+
+    /** The next step on the path: a lesson written ahead, or the built-in course when there is none. */
+    private fun start(lang: Lang) {
+        val s = app.store[lang]
+        val next = if (s.placed) s.waiting.firstOrNull { app.store.content(it.id) != null } else null
+        if (next == null) learn(lang, null) else open(lang, next)
+    }
+
+    private fun open(lang: Lang, e: Entry) {
+        val content = app.store.content(e.id) ?: return
+        Reminders.cancel(app, lang)
+        nav.screen = Screen.Running(if (e.form == Path.REAL) Run.reading(e, Reading.parse(content)) else Run.lesson(e, Written.parse(content), app.store[lang], today()))
+    }
+
+    private fun review(lang: Lang) { if (app.store[lang].hard.isNotEmpty()) nav.screen = Screen.Running(Run.review(lang, app.store[lang], today())) }
 
     private fun learn(lang: Lang, chapter: Chapter?) {
         val s = app.store[lang]
@@ -101,7 +121,7 @@ class MainActivity : ComponentActivity() {
         }
         val screen = nav.screen
         // Posters are dark in both themes, so the status bar needs light icons on them.
-        val onPoster = screen is Screen.Done
+        val onPoster = screen is Screen.Done || screen is Screen.Finished
         LaunchedEffect(onPoster, dark, version) {
             val clear = android.graphics.Color.TRANSPARENT
             val style = if (onPoster || dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
@@ -113,7 +133,7 @@ class MainActivity : ComponentActivity() {
                 if (!Reminders.canNotify(this)) allowNotifications()
             }
             screen is Screen.Place -> InLanguage(screen.lang, dark) {
-                PlacementScreen(store, app.course(screen.lang), app.speech, onDone = { learn(screen.lang, screen.then) }, onLeave = { nav.screen = Screen.Main })
+                PlacementScreen(store, app.course(screen.lang), app.speech, onDone = { app.cloud.refresh(); learn(screen.lang, screen.then) }, onLeave = { nav.screen = Screen.Main })
             }
             screen is Screen.Learn -> InLanguage(screen.session.lesson.lang, dark) {
                 LessonScreen(
@@ -127,9 +147,13 @@ class MainActivity : ComponentActivity() {
                 )
             }
             screen is Screen.Done -> InLanguage(screen.session.lesson.lang, dark) { DoneScreen(store, screen.session) { nav.screen = Screen.Main } }
+            screen is Screen.Running -> InLanguage(screen.run.lang, dark) {
+                RunScreen(store, screen.run, app.speech, app.cloud, onDone = { nav.screen = Screen.Finished(screen.run); app.cloud.refresh() }, onLeave = { nav.screen = Screen.Main })
+            }
+            screen is Screen.Finished -> InLanguage(screen.run.lang, dark) { RunDoneScreen(store, screen.run) { nav.screen = Screen.Main } }
             else -> MainScreen(
-                store, app.courses, app.speech, canNotify, nav.tab, { nav.tab = it },
-                onLesson = ::learn, onPlacement = { nav.screen = Screen.Place(it, null) }, onAllowNotify = ::allowNotifications,
+                store, app.courses, app.speech, app.cloud, canNotify, nav.tab, { nav.tab = it },
+                onStart = ::start, onOpen = ::open, onReview = ::review, onPlacement = { nav.screen = Screen.Place(it, null) }, onAllowNotify = ::allowNotifications,
                 account = app.cloud.account(this),
             )
         }

@@ -1,8 +1,8 @@
 # Cinq Пять
 
-A five-minute lesson a day in French, Russian or both, for Android. Native Kotlin and Jetpack Compose. It works without an account. Signing in with Google adds lessons written around your own mistakes, and backs up your progress.
+French, Russian or both, a little every day, for Android. Native Kotlin and Jetpack Compose.
 
-Each lesson takes one idea the way Imprint does (a picture, a hook, a sentence that changes when you tap) and then has you read, listen, speak and write with it.
+Signed in, every lesson is written for you by Gemini: a scene in which something happens, one pattern to notice in it, a few exercises, then a bigger piece of writing or speaking that gets hints and an honest mark. Some days it's a real article instead. Without an account there's a built-in course of short chapters.
 
 ## Run it
 
@@ -22,24 +22,37 @@ Sign-in, Firestore, App Check and Gemini all go through the existing Firebase pr
 2. Add your debug key's SHA-1 (`./gradlew signingReport`) to the Android app there, or Google sign-in will refuse the build.
 3. Run the app once, find the App Check debug token in logcat, and register it under App Check.
 
-`firestore.rules` is unchanged. `Records.kt` fits progress into the collections it allows: phrases are `reviewCards`, chapters are `lessons`, study days are `reviewSessions`. Ids start with `cinq_`, so lessons and cards from Slovo & Mot are left alone.
+`firestore.rules` is unchanged. `Records.kt` fits progress into the collections it allows: phrases and hard items are `reviewCards`, lessons and finished chapters are `lessons`, study days are `reviewSessions`. Ids start with `cinq_`, so lessons and cards from Slovo & Mot are left alone.
 
 Listening uses the phone's text-to-speech and speaking uses its speech recogniser, which may send audio to its provider (usually Google). Without a recogniser you compare yourself with the model and judge your own attempt.
 
 ## How it adapts
 
-- **Placement:** twelve questions that get harder when you're right and easier when you're not. It gives each skill its own starting level, up to C1 in French and B2 in Russian.
-- **Grew up speaking it:** choose this in the Russian level check. Listening and speaking start high, chapters follow your written grammar, spelling is marked strictly, and a separate track (`ru-home.txt`) covers what you can't hear.
-- **Skill ratings:** reading, listening, speaking and writing each move after every answer. The weakest gets the most practice, and the average picks the next chapter.
-- **Exercise difficulty:** a phrase goes from recognising, to filling a gap, to producing it whole.
-- **Spaced review:** each phrase has its own interval, which grows with success and shrinks after a miss. Heavy backlogs become a review-only lesson.
-- **Pace:** estimates scale to your real speed. If you're running long, spare exercises are dropped; if you're consistently slower, a chapter is split over two days.
+The app decides what comes next and how hard it is. Gemini writes it.
 
-- **Your own chapters:** when you're signed in, the app keeps what you got wrong and what you answered instead. After a lesson, Gemini turns those mistakes into a short note, which you can edit under You, and a new chapter. About every third lesson uses one, and they fill in when the built-in course has nothing left at your level. Getting a phrase right clears its mistake.
+- **Level:** levels already set in Slovo & Mot are used at the first sign-in; otherwise twelve questions find a starting point. Every answer moves them, and You has "Make it easier" and "Make it harder".
+- **Six skills:** reading, listening, speaking and writing are what you can do; grammar and vocabulary are what you know. An exercise counts towards one of each. Whichever has been left out this week, or is behind, comes next.
+- **Checklist:** the built-in chapters double as a hidden list of grammar for each level. A lesson teaches the next item, and it's only ticked off at 60 out of 100 or more.
+- **Your instructions** win over Gemini's own plan, which it rewrites after each lesson and which stays hidden.
+- **Review:** only what you missed, nearly missed or needed a hint for, hardest first, in a new sentence where one has been written. At most a fifth of a lesson, or as much as you like under Review.
+- **Reminders** come in three kinds (streak, progress, next story). The app leans towards the kind that brings you back. That never touches lessons, marks or levels.
+- **Ahead of time:** three lessons per language wait on the phone, so most of it works offline. Marking needs a connection; without one you compare with a model answer.
 
-All but the last is in `Engine.kt`, which has no Android code in it. `Personal.kt` holds the request to Gemini and the checks its chapters must pass; `Cloud.kt` does the talking. Gemini decides what a chapter is about, never when you review or how hard it gets: its chapters count half towards your ratings and are never used in the level check. A Russian stress mark it writes is shown only if the built-in course has the same word stressed the same way.
+`Written.kt` has the request for a lesson and the checks it must pass, `Run.kt` what a sitting is made of and what answers change, `Cloud.kt` the talking, `Engine.kt` the built-in course.
 
-## Adding chapters
+Only `gemini-4-hydrogen` is used. The smaller model Slovo & Mot falls back to made up Russian words. The free tier allows 20 requests a day: a lesson takes one, its hints and mark two more.
+
+## Real texts
+
+`Real.kt` reads the feeds of Global Voices (CC BY 3.0) and Vikidia (CC BY-SA 3.0). The text is shown as published, with its author, licence and link. Gemini only adds word meanings, questions and explanations, and anything it "quotes" that isn't in the text is thrown away. You read alone first, then see what you were missing. Articles stay on the phone and out of the backup.
+
+RFI and Radio Svoboda are links to their own pages, because their terms don't allow more.
+
+## Russian stress
+
+`assets/stress.txt` holds 588,000 Russian word forms from OpenRussian.org (CC BY-SA 4.0, see `licenses/`), made by `tools/stress.py`. The app marks stress from this list, never from the AI, and leaves a word unmarked when it isn't sure. The same list sends lessons with invented words back to be corrected.
+
+## Adding built-in chapters
 
 Edit `app/src/main/assets/courses/fr.txt` or `ru.txt`, in level order:
 

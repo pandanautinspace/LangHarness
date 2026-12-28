@@ -34,6 +34,17 @@ class Mem(var strength: Float = 1f, var due: Long = 0, val tally: IntArray = Int
 /** A mistake nobody has fixed yet: what was asked for and what came out instead. */
 data class Miss(val phrase: String, val skill: Skill, val text: String, val expected: String, val got: String)
 
+/** A lesson written for this learner, or a real text prepared for them. Its content is on the [Store]'s shelf. */
+class Entry(
+    val id: String, val title: String, val english: String, val level: Level, val form: String,
+    /** The checklist item it teaches: the id of a built-in chapter. */
+    val focus: String?, val skills: List<Skill>,
+    var done: Long? = null, var score: Int? = null,
+    /** What the learner wrote or said at the end. */
+    var mine: String = "",
+    val link: String = "",
+)
+
 /** Everything known about the learner in one language. */
 class LangState {
     var on = false
@@ -44,6 +55,8 @@ class LangState {
     var heritage = false
     /** One number per skill: 0 is the start of A1, 1 of A2, and so on up to 4 for C1. */
     val ability = FloatArray(4)
+    /** Grammar and vocabulary, on the same scale. What you know, as opposed to what you can do. */
+    val know = FloatArray(2)
     val done = mutableSetOf<String>()
     /** A chapter whose first half is finished, for learners who need chapters split over two days. */
     var half: String? = null
@@ -56,20 +69,37 @@ class LangState {
     val scores = mutableMapOf<Long, IntArray>()
     /** Recent mistakes, oldest first. A right answer to the same phrase in the same skill clears one. */
     val misses = mutableListOf<Miss>()
-    /** What the AI has noticed about this learner. They can read and change it. */
-    var note = ""
-    /** Chapters written for this learner, by id, in the course file format. */
-    val personal = mutableMapOf<String, String>()
+    /** The AI's own plan for this learner, from one lesson to the next. */
+    var plan = ""
+    /** Every lesson written so far, oldest first. */
+    val written = linkedMapOf<String, Entry>()
+    /** What proved hard, by [Point.key]. */
+    val hard = mutableMapOf<String, Hard>()
+    /** How often each skill was practised, by day. */
+    val used = mutableMapOf<Long, IntArray>()
+    /** Seconds of study, by day. */
+    val seconds = mutableMapOf<Long, Int>()
 
     val overall get() = ability.average().toFloat()
     val level get() = levelOf(if (heritage) ability[Skill.WRITE.ordinal] else overall)
     fun due(today: Long) = mem.count { it.value.due <= today }
+    val waiting get() = written.values.filter { it.done == null }
 
-    fun record(phrase: String, skill: Skill, tier: Int, level: Level, right: Boolean, today: Long, trust: Float = 1f) {
+    /** Due for review, hardest first. */
+    fun hardest(today: Long) = hard.values.filter { it.due <= today }.sortedWith(compareBy({ it.strength }, { it.due }))
+
+    fun struggled(p: Point, e: Exercise, today: Long) {
+        val known = hard[p.key]
+        if (known == null) hard[p.key] = Hard(p, e, due = today + 1)
+        else known.answer(false, today)
+    }
+
+    fun record(phrase: String, skill: Skill, tier: Int, level: Level, right: Boolean, today: Long) {
         // A new phrase always comes back the next day, however well its first lesson goes.
         mem.getOrPut(phrase) { Mem(due = today + 1) }.answer(skill, right, tier, today)
         if (right) misses.firstOrNull { it.phrase == phrase && it.skill == skill }?.let(misses::remove)
-        rate(skill, level.ordinal + (tier - 2) * 0.3f, right, trust)
+        used.getOrPut(today) { IntArray(4) }[skill.ordinal]++
+        rate(skill, level.ordinal + (tier - 2) * 0.3f, right)
     }
 
     fun missed(miss: Miss) {
@@ -77,11 +107,12 @@ class LangState {
         while (misses.size > 40) misses.removeAt(0)
     }
 
-    /** Elo-style: surprising results move the estimate more than expected ones. [trust] is lower when the difficulty is only the AI's guess. */
-    fun rate(skill: Skill, difficulty: Float, right: Boolean, trust: Float = 1f) {
-        val i = skill.ordinal
-        val expected = 1f / (1f + exp(-(ability[i] - difficulty + 0.8f) * 1.6f))
-        ability[i] = (ability[i] + 0.2f * trust * ((if (right) 1f else 0f) - expected)).coerceIn(0f, 5f)
+    fun rate(skill: Skill, difficulty: Float, right: Boolean) = move(ability, skill.ordinal, difficulty, if (right) 1f else 0f, 1f)
+
+    /** Elo-style: surprising results move the estimate more. [score] is 0 to 1; [weight] is lower when the difficulty is only the AI's guess. */
+    fun move(scale: FloatArray, i: Int, difficulty: Float, score: Float, weight: Float) {
+        val expected = 1f / (1f + exp(-(scale[i] - difficulty + 0.8f) * 1.6f))
+        scale[i] = (scale[i] + 0.2f * weight * (score - expected)).coerceIn(0f, 5f)
     }
 
     fun streak(today: Long): Int {
@@ -177,16 +208,10 @@ class Planner(private val course: Course, private val rng: Random = Random.Defau
 
     /**
      * The next unfinished chapter at the learner's level or above, then what's left below, hardest first.
-     * Every third lesson goes to a chapter written for them, if one is waiting. So does any lesson once
-     * the built-in course has nothing left at their level.
      */
     fun nextChapter(s: LangState): Chapter? {
-        val (own, built) = open(s).partition { it.personal }
-        val ahead = built.firstOrNull { it.level >= s.level }
-        return course.chapters.firstOrNull { it.id == s.half }
-            ?: own.firstOrNull()?.takeIf { s.lessons % 3 == 1 || ahead == null }
-            ?: ahead
-            ?: built.maxByOrNull { it.level }
+        val open = open(s)
+        return course.chapters.firstOrNull { it.id == s.half } ?: open.firstOrNull { it.level >= s.level } ?: open.maxByOrNull { it.level }
     }
 
     private fun open(s: LangState) = course.chapters.filter { it.id !in s.done && (s.heritage || !it.home) }
@@ -392,7 +417,7 @@ class Placement(
         // The question that would split the remaining doubt most evenly.
         val level = Level.entries.filter { it <= course.top }
             .minBy { l -> abs(belief.drop(l.ordinal + 1).sum() - 0.5f) }
-        val (c, p) = course.at(level).filter { !it.personal && (heritage || !it.home) }.flatMap { c -> c.phrases.map { c to it } }.filter { it.second.id !in asked }.random(rng)
+        val (c, p) = course.at(level).filter { heritage || !it.home }.flatMap { c -> c.phrases.map { c to it } }.filter { it.second.id !in asked }.random(rng)
         asked += p.id
         // Fluent speakers can guess any meaning, so test forms: choose one, or spell one they hear.
         // Hearing it matters, because they know too many good words for a bare gap.

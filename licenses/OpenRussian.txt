@@ -1,0 +1,5 @@
+app/src/main/assets/stress.txt is made from the OpenRussian.org dictionary data
+(https://github.com/Badestrand/russian-dictionary), licensed under
+Creative Commons Attribution-ShareAlike 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+Changes: only the Russian word forms and their stress are kept (see tools/stress.py).
+The list itself is available under the same licence.

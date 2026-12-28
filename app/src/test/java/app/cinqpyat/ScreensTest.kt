@@ -35,6 +35,18 @@ private class FakeSpeech(var hears: Boolean = true) : Speech {
     override fun stop() {}
 }
 
+private class FakeTutor(override val ready: Boolean = true) : Tutor {
+    var asked = mutableListOf<String>()
+    override suspend fun hints(lang: Lang, level: Level, f: Finish, answer: String) = listOf(Hint("oui", "Say what went wrong.")).also { asked += "hints $answer" }
+    override suspend fun mark(lang: Lang, level: Level, f: Finish, answer: String): Mark? {
+        asked += "mark $answer"
+        return Mark(72, 80, 60, 75, "“oui” is friendly.", listOf(Fix("j'ai avais", "j'avais", "One verb is enough here.", Sort.GRAMMAR)), "Oui, j'avais mal compris.")
+    }
+    override suspend fun explain(article: Article, words: List<String>) = words.map { Gloss(it, "meaning of $it") }
+    override suspend fun articles(lang: Lang) = listOf(Samples.article, Samples.article.copy(title = "Un second article", link = "https://example.org/2"))
+    override suspend fun prepare(article: Article): String? = null
+}
+
 /** Draws real screens to app/build/shots, and plays whole lessons through the real UI. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -79,12 +91,98 @@ class ScreensTest {
 
     private fun main(tab: Tab, name: String, dark: Boolean = false) {
         seeded()
-        show(dark = dark) { MainScreen(app.store, app.courses, speech, true, tab, {}, { _, _ -> }, {}, {}) }
+        shelve()
+        show(dark = dark) { MainScreen(app.store, app.courses, speech, FakeTutor(), true, tab, {}, {}, { _, _ -> }, {}, {}, {}, Account(available = true, name = "you@example.com")) }
         shot(name)
+    }
+
+    /** One lesson done, one waiting, a real text, and something that was hard. */
+    private fun shelve() = app.store.also { st ->
+        val lesson = Writer.check(Samples.french, Lang.FR, null)
+        st.put("fr-1-0", lesson); st.put("fr-1-1", lesson); st.put("fr-1-2", Real.check(Samples.help, Samples.article))
+        st.put("ru-1-0", Writer.check(Samples.russian, Lang.RU, app.words))
+        st.edit {
+            st[Lang.FR].apply {
+                written["fr-1-0"] = Entry("fr-1-0", "Un colis perdu", "A lost parcel", Level.B1, "situation", null, listOf(Skill.READ, Skill.WRITE), done = today() - 1, score = 78)
+                written["fr-1-1"] = Entry("fr-1-1", "Le mauvais café", "The wrong café", Level.B1, "story", "past", listOf(Skill.LISTEN, Skill.WRITE))
+                written["fr-1-2"] = Entry("fr-1-2", "Le phare", "A village and its lighthouse.", Level.B1, Path.REAL, null, listOf(Skill.READ), link = Samples.article.link)
+                seconds[today()] = 260
+                listOf(Point(Sort.WORD, "faute de quoi", "failing which"), Point(Sort.GRAMMAR, "avait lu", "had read")).forEach { hard[it.key] = Hard(it, Exercise.recall(it, Lang.FR), due = today()) }
+            }
+            st[Lang.RU].written["ru-1-0"] = Entry("ru-1-0", "Где моё ме${STRESS}сто?", "Where is my seat?", Level.A1, "situation", null, listOf(Skill.READ, Skill.SPEAK))
+        }
+    }
+
+    private fun tap(text: String) { rule.onAllNodes(hasText(text) and hasClickAction()).onFirst().let { n -> runCatching { n.performScrollTo() }; n.performClick() }; rule.waitForIdle() }
+    private fun type(text: String) = text.lowercase().filter { it.isLetter() || it in " '-" }.forEach { ch -> if (ch == ' ') tap("space") else rule.onNode(hasText(ch.toString()) and hasClickAction()).performClick() }
+
+    /** Plays a run through the real screens, answering right except where [wrong] says so. */
+    private fun run(lang: Lang, id: String, tutor: FakeTutor, name: String, wrong: Int = -1): Run {
+        speech.hears = false
+        seeded(); shelve()
+        val s = app.store[lang]
+        val e = s.written.getValue(id)
+        val content = app.store.content(id)!!
+        val run = if (e.form == Path.REAL) Run.reading(e, Reading.parse(content)) else Run.lesson(e, Written.parse(content), s, today())
+        var finished by mutableStateOf(false)
+        show(lang) { if (finished) RunDoneScreen(app.store, run) {} else RunScreen(app.store, run, speech, tutor, { finished = true }, {}) }
+        var guard = 0
+        while (!run.done && guard++ < 40) when (val step = run.step!!) {
+            Step.Cover -> { shot("$name-cover"); tap(if (run.reading != null) "Read it" else if (run.listen) "Listen" else "Read") }
+            Step.Piece -> { shot("$name-piece"); tap(run.lesson!!.question.answer); shot("$name-piece-text"); tap("Continue") }
+            Step.Notice -> { shot("$name-notice"); tap("Got it") }
+            is Step.Practice -> {
+                val x = step.exercise
+                val miss = run.at == wrong
+                when (x.way) {
+                    Way.CHOOSE -> tap(if (miss) x.options.first { it != x.answer } else x.answer)
+                    Way.BUILD -> { x.answer.tiles().forEach { w -> rule.onAllNodes(hasText(w) and hasClickAction()).onLast().performClick() }; tap("Check") }
+                    Way.SAY -> { tap("I've said it. Let me compare"); tap("Sounded right") }
+                    else -> { type(if (miss) "oui" else x.answer.spoken()); if (run.at < 6) shot("$name-${x.way}"); tap("Check") }
+                }
+                shot("$name-${x.way}-after"); tap("Continue")
+            }
+            Step.Last -> if (run.lesson!!.finish.skill == Skill.WRITE) {
+                type("oui"); shot("$name-write"); tap("Check it")
+                if (tutor.ready) { shot("$name-hints"); type("oui"); tap("Get my score"); shot("$name-mark"); tap("Continue") } else { shot("$name-alone"); tap("Continue") }
+            } else {
+                shot("$name-warm"); tap("I've said them"); shot("$name-say")
+                rule.onNodeWithContentDescription("Speak").performScrollTo().performClick(); rule.waitForIdle(); tap("Continue")
+            }
+            Step.Alone -> {
+                shot("$name-alone-0")
+                rule.onNodeWithText("Au bout", substring = true).performTouchInput { click(androidx.compose.ui.geometry.Offset(30f, 20f)) }
+                shot("$name-read"); tap("I've read it")
+            }
+            is Step.Answer -> { tap(if (run.at == wrong) step.ask.question.wrong[0] else step.ask.question.answer); shot("$name-answer"); tap("Continue") }
+            Step.Second -> { tap("Explain it"); shot("$name-second"); tap("Finish") }
+        }
+        assertTrue("stuck on ${run.step}", run.done)
+        shot("$name-done")
+        assertTrue(today() in s.days); assertNotNull(e.done)
+        return run
+    }
+
+    @Test fun writtenLesson() {
+        val tutor = FakeTutor()
+        val run = run(Lang.FR, "fr-1-1", tutor, "written", wrong = 4)
+        val s = app.store[Lang.FR]
+        assertEquals(listOf("hints oui", "mark ouioui"), tutor.asked)
+        assertEquals("a missed exercise comes back once", 1, run.steps.count { it is Step.Practice && it.again })
+        assertTrue("j'avais" in s.hard); assertEquals("ouioui", s.written.getValue("fr-1-1").mine)
+        assertTrue("past" in s.done)
+    }
+    @Test fun writtenLessonOffline() { val run = run(Lang.FR, "fr-1-1", FakeTutor(ready = false), "offline"); assertNull(run.mark); assertNotNull(run.score) }
+    @Test fun spokenLesson() { run(Lang.RU, "ru-1-0", FakeTutor(), "spoken") }
+    @Test fun realText() {
+        val run = run(Lang.FR, "fr-1-2", FakeTutor(), "real", wrong = 2)
+        assertEquals(listOf("personne ne = nobody"), run.gaps)
+        assertEquals("meaning of Au", run.looked["Au"]); assertTrue("au" in app.store[Lang.FR].hard)
     }
     @Test fun todayTab() = main(Tab.TODAY, "today")
     @Test fun todayDark() = main(Tab.TODAY, "today-dark", true)
-    @Test fun chapters() = main(Tab.CHAPTERS, "chapters")
+    @Test fun review() = main(Tab.REVIEW, "review")
+    @Test fun real() = main(Tab.REAL, "real")
     @Test fun you() = main(Tab.YOU, "you")
 
     private fun stage(lang: Lang) = Stage(lang, speech, true, true) { false }
@@ -208,16 +306,15 @@ class ScreensTest {
     }
 
     @Test fun account() {
-        val st = seeded()
-        st.edit { st[Lang.FR].note = "You often use the infinitive where the past is needed, as in “j'ai manger”."; interests = "cooking" }
+        seeded()
         var account by mutableStateOf(Account(available = true))
-        show { MainScreen(app.store, app.courses, speech, true, Tab.YOU, {}, { _, _ -> }, {}, {}, account) }
+        show { MainScreen(app.store, app.courses, speech, FakeTutor(), true, Tab.YOU, {}, {}, { _, _ -> }, {}, {}, {}, account) }
         rule.onNodeWithText("Sign in with Google").assertExists()
         shot("account-out")
         account = Account(available = true, name = "you@example.com")
         shot("account-in")
-        rule.onNodeWithContentDescription("What do you like? Chapters will be set there").performTextReplacement("sailing")
-        rule.onNodeWithText("Save").performClick()
+        rule.onNodeWithContentDescription("What do you like? Separate with commas").performScrollTo().performTextReplacement("sailing")
+        rule.onNodeWithText("Save").performScrollTo().performClick()
         assertEquals("sailing", app.store.interests)
     }
 

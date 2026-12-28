@@ -33,7 +33,7 @@ private val layouts = mapOf(
  * phone's keyboard, no autocorrect quietly writing the answer.
  */
 @Composable
-fun Keyboard(lang: Lang, text: String, spaces: Boolean, onText: (String) -> Unit) {
+fun Keyboard(lang: Lang, text: String, spaces: Boolean, marks: Boolean = false, onText: (String) -> Unit) {
     val p = LocalPalette.current
     val buzz = LocalHapticFeedback.current
     fun put(t: String) { buzz.performHapticFeedback(HapticFeedbackType.TextHandleMove); onText(t) }
@@ -58,10 +58,17 @@ fun Keyboard(lang: Lang, text: String, spaces: Boolean, onText: (String) -> Unit
                 ) { Icon(Glyph.DELETE, p.ink, 22.dp) }
             }
         }
-        if (spaces) Box(
-            Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(8.dp)).background(p.card)
-                .clickable(role = Role.Button) { if (text.isNotEmpty() && !text.endsWith(' ')) put("$text ") },
-            Alignment.Center,
-        ) { Text("space", style = Type.small, color = p.quiet) }
+        if (spaces) Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+            Box(
+                Modifier.weight(5f).height(44.dp).clip(RoundedCornerShape(8.dp)).background(p.card)
+                    .clickable(role = Role.Button) { if (text.isNotEmpty() && !text.endsWith(' ')) put("$text ") },
+                Alignment.Center,
+            ) { Text("space", style = Type.small, color = p.quiet) }
+            if (marks) ",.?!".forEach { c ->
+                Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(8.dp)).background(p.soft).clickable(role = Role.Button) { put(text + c) }, Alignment.Center) {
+                    Text(c.toString(), style = Type.line, color = p.ink)
+                }
+            }
+        }
     }
 }

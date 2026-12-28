@@ -98,7 +98,7 @@ fun LessonScreen(app: Store, course: Course, speech: Speech, session: Session, o
     // What was typed, picked or said when it wasn't quite right.
     var slip by remember(session) { mutableStateOf<String?>(null) }
     fun finish() {
-        app.edit { s.complete(session.lesson, today(), session.measuredPace, session.results) }
+        app.edit { s.complete(session.lesson, today(), session.measuredPace, session.results, session.elapsed.toInt()) }
         onDone()
     }
 
@@ -108,14 +108,14 @@ fun LessonScreen(app: Store, course: Course, speech: Speech, session: Session, o
         val seconds = (System.nanoTime() - since) / 1e9f
         since = System.nanoTime()
         if (right != null) app.edit {
-            val trust = if (session.lesson.chapter?.personal == true) 0.5f else 1f
             when {
                 card is Card.Drill && !card.retry -> {
-                    s.record(card.phrase.id, card.kind.skill, card.kind.tier, card.chapter.level, right, today(), if (card.chapter.personal) 0.5f else 1f)
+                    s.record(card.phrase.id, card.kind.skill, card.kind.tier, card.chapter.level, right, today())
                     slip?.let { s.missed(Miss(card.phrase.id, card.kind.skill, card.phrase.text, card.answer, it)) }
+                    if (!right || slip != null) Point(Sort.PHRASE, card.phrase.text, card.phrase.english).let { s.struggled(it, Exercise.recall(it, lang), today()) }
                 }
-                card is Card.Open -> s.rate(card.task.skill, card.chapter.level.ordinal.toFloat(), right, trust)
-                card is Card.Talk -> s.rate(if (card.listen) Skill.LISTEN else Skill.READ, card.chapter.level.ordinal.toFloat(), right, trust)
+                card is Card.Open -> s.rate(card.task.skill, card.chapter.level.ordinal.toFloat(), right)
+                card is Card.Talk -> s.rate(if (card.listen) Skill.LISTEN else Skill.READ, card.chapter.level.ordinal.toFloat(), right)
                 else -> {}
             }
         }
@@ -191,7 +191,6 @@ fun HookCard(c: Card.Hook, onKnown: () -> Unit = {}, onNext: () -> Unit) {
     Column(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onNext).padding(24.dp)) {
         Picture(c.chapter.picture, p, Modifier.weight(1f).fillMaxWidth())
         Spacer(Modifier.height(20.dp))
-        if (c.chapter.personal) Text("Written for you", Modifier.padding(bottom = 6.dp), style = Type.small, color = p.onHue)
         Text(c.chapter.title, style = Type.title.copy(fontSize = Type.giant.fontSize, lineHeight = Type.giant.lineHeight), color = p.onHue)
         Spacer(Modifier.height(12.dp))
         Text(c.chapter.hook, style = Type.body, color = p.onHue)
@@ -371,28 +370,28 @@ fun Choice(text: String, picked: String?, answer: String, target: Boolean, onPic
 // ---------------------------------------------------------------- Drills
 
 /** [note] is a word of explanation shown with the verdict; [given] is the learner's own answer, when it wasn't quite right. */
-private class Result(val verdict: Verdict, val note: String? = null, val given: String? = null)
+internal class Outcome(val verdict: Verdict, val note: String? = null, val given: String? = null)
 
 @Composable
 fun DrillCard(c: Card.Drill, stage: Stage, placement: Boolean = false, onSlip: (String) -> Unit = {}, onSkip: () -> Unit = {}, onDone: (Boolean) -> Unit) {
     val p = LocalPalette.current
-    var result by remember { mutableStateOf<Result?>(null) }
+    var result by remember { mutableStateOf<Outcome?>(null) }
     var picked by remember { mutableStateOf<String?>(null) }
     var typed by remember { mutableStateOf("") }
     val kind = c.kind
     val typing = kind == Kind.GAP_TYPE || kind == Kind.DICTATE || kind == Kind.WRITE_ALL
     val full = c.phrase.text
 
-    fun settle(r: Result) {
+    fun settle(r: Outcome) {
         result = r
         r.given?.takeIf { it.isNotBlank() }?.let(onSlip)
         if (kind.skill != Skill.LISTEN || placement) stage.auto(full)
     }
     fun check() = settle(
         when (Grader.typed(typed, c.answer, stage.lang, stage.strict)) {
-            Verdict.RIGHT -> Result(Verdict.RIGHT)
-            Verdict.CLOSE -> Result(Verdict.CLOSE, "Nearly. Check the spelling:", typed.trim())
-            Verdict.WRONG -> Result(Verdict.WRONG, "You wrote “${typed.trim()}”. It's", typed.trim())
+            Verdict.RIGHT -> Outcome(Verdict.RIGHT)
+            Verdict.CLOSE -> Outcome(Verdict.CLOSE, "Nearly. Check the spelling:", typed.trim())
+            Verdict.WRONG -> Outcome(Verdict.WRONG, "You wrote “${typed.trim()}”. It's", typed.trim())
         },
     )
     LaunchedEffect(Unit) { if (kind.skill == Skill.LISTEN || kind == Kind.SHADOW) stage.say(full) }
@@ -424,14 +423,14 @@ fun DrillCard(c: Card.Drill, stage: Stage, placement: Boolean = false, onSlip: (
                     val target = kind == Kind.GAP_PICK || kind == Kind.HEAR_PICK
                     Choice(o.shown(stage.marks), picked, c.answer.shown(stage.marks), target) {
                         picked = o.shown(stage.marks)
-                        settle(if (o == c.answer) Result(Verdict.RIGHT) else Result(Verdict.WRONG, given = o))
+                        settle(if (o == c.answer) Outcome(Verdict.RIGHT) else Outcome(Verdict.WRONG, given = o))
                     }
                 }
                 kind == Kind.BUILD -> Build(c, stage, result != null) { made ->
-                    settle(if (Grader.words(made, stage.lang) == Grader.words(full, stage.lang)) Result(Verdict.RIGHT) else Result(Verdict.WRONG, "You wrote “${made.shown(stage.marks)}”. It's", made))
+                    settle(if (Grader.words(made, stage.lang) == Grader.words(full, stage.lang)) Outcome(Verdict.RIGHT) else Outcome(Verdict.WRONG, "You wrote “${made.shown(stage.marks)}”. It's", made))
                 }
                 kind == Kind.WRITE_ALL -> Field(typed, result != null)
-                kind.skill == Skill.SPEAK && result == null -> Speak(c, stage) { settle(it) }
+                kind.skill == Skill.SPEAK && result == null -> Speak(c.phrase.text, stage) { settle(it) }
             }
         }
         val r = result
@@ -441,7 +440,7 @@ fun DrillCard(c: Card.Drill, stage: Stage, placement: Boolean = false, onSlip: (
                 placement -> "I don't know" to { onDone(false) }
                 kind.skill == Skill.LISTEN -> "Can't listen now" to onSkip
                 kind.skill == Skill.SPEAK -> "Can't speak now" to onSkip
-                typing -> "Show me the answer" to { settle(Result(Verdict.WRONG)) }
+                typing -> "Show me the answer" to { settle(Outcome(Verdict.WRONG)) }
                 else -> null
             }
             if (typing) {
@@ -479,7 +478,7 @@ private fun Gap(c: Card.Drill, stage: Stage, given: String, done: Boolean) {
 }
 
 @Composable
-private fun Field(text: String, done: Boolean) {
+internal fun Field(text: String, done: Boolean) {
     val p = LocalPalette.current
     Box(
         Modifier.fillMaxWidth().heightIn(min = 96.dp).clip(RoundedCornerShape(16.dp)).background(p.card)
@@ -514,10 +513,9 @@ private fun Build(c: Card.Drill, stage: Stage, done: Boolean, onMade: (String) -
 }
 
 @Composable
-private fun Speak(c: Card.Drill, stage: Stage, onResult: (Result) -> Unit) {
+internal fun Speak(text: String, stage: Stage, onResult: (Outcome) -> Unit) {
     val p = LocalPalette.current
     val context = LocalContext.current
-    val text = c.phrase.text
     var live by remember { mutableStateOf(false) }
     var heard by remember { mutableStateOf<Heard?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
@@ -533,8 +531,8 @@ private fun Speak(c: Card.Drill, stage: Stage, onResult: (Result) -> Unit) {
                 is Hearing.Words -> {
                     tries++
                     val got = Grader.spoken(h.guesses, text, stage.lang)
-                    if (got.score >= 0.75f) onResult(Result(Verdict.RIGHT))
-                    else if (tries >= 2) onResult(Result(Verdict.WRONG, "I heard “${h.guesses.first()}”", h.guesses.first()))
+                    if (got.score >= 0.75f) onResult(Outcome(Verdict.RIGHT))
+                    else if (tries >= 2) onResult(Outcome(Verdict.WRONG, "I heard “${h.guesses.first()}”", h.guesses.first()))
                     else { heard = got; note = "I heard “${h.guesses.first()}”. Try once more." }
                 }
                 Hearing.Nothing -> note = "I didn't catch that. Tap and try again."
@@ -553,9 +551,9 @@ private fun Speak(c: Card.Drill, stage: Stage, onResult: (Result) -> Unit) {
             else {
                 Target(text, stage)
                 Spacer(Modifier.height(16.dp))
-                BigButton("Sounded right") { onResult(Result(Verdict.RIGHT)) }
+                BigButton("Sounded right") { onResult(Outcome(Verdict.RIGHT)) }
                 Spacer(Modifier.height(8.dp))
-                BigButton("Not yet", back = p.soft, front = p.ink) { onResult(Result(Verdict.WRONG)) }
+                BigButton("Not yet", back = p.soft, front = p.ink) { onResult(Outcome(Verdict.WRONG)) }
             }
         } else {
             RoundButton(if (live) Glyph.STOP else Glyph.MIC, if (live) "Stop" else "Speak", if (live) p.pop else p.hue, if (live) DeepInk else p.onHue, 96.dp) {
@@ -587,7 +585,7 @@ private fun Speak(c: Card.Drill, stage: Stage, onResult: (Result) -> Unit) {
 }
 
 @Composable
-private fun Feedback(c: Card.Drill, stage: Stage, r: Result, onNext: () -> Unit) {
+private fun Feedback(c: Card.Drill, stage: Stage, r: Outcome, onNext: () -> Unit) {
     val p = LocalPalette.current
     val ok = r.verdict != Verdict.WRONG
     AnimatedVisibility(remember { androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true } }, enter = slideInVertically { it } + fadeIn()) {

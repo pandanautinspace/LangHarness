@@ -34,10 +34,12 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,11 +52,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
 
-enum class Tab(val title: String) { TODAY("Today"), CHAPTERS("Chapters"), YOU("You") }
+enum class Tab(val title: String) { TODAY("Today"), REVIEW("Review"), REAL("Real"), YOU("You") }
 
 @Composable
 private fun clock(s: LangState): String {
@@ -71,9 +74,9 @@ fun Welcome(app: Store, account: Account = Account(), onStart: () -> Unit) {
     Column(Modifier.fillMaxSize().background(p.paper).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).widthIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
             Spacer(Modifier.height(32.dp))
-            Text("Five minutes a day, in each language you choose", style = Type.title, color = p.ink)
+            Text("French, Russian or both, a little every day", style = Type.title, color = p.ink)
             Spacer(Modifier.height(10.dp))
-            Text("Every lesson has you read, listen, speak and write. Pick a time and a reminder will bring you back.", style = Type.body, color = p.ink)
+            Text("Lessons are written for you as you go. Pick a time and a reminder will bring you back.", style = Type.body, color = p.ink)
             Spacer(Modifier.height(24.dp))
             Lang.entries.forEach { lang -> InLanguage(lang, dark) { LanguageRow(app, lang) } ; Spacer(Modifier.height(14.dp)) }
             if (account.available && account.name == null) QuietButton(if (account.busy) "Signing in…" else "Used this before? Sign in to bring your progress back", color = p.ink, onClick = account.signIn)
@@ -130,8 +133,8 @@ private fun TimeButton(app: Store, lang: Lang, color: Color) {
 
 @Composable
 fun MainScreen(
-    app: Store, courses: Map<Lang, Course>, speech: Speech, canNotify: Boolean, tab: Tab, onTab: (Tab) -> Unit,
-    onLesson: (Lang, Chapter?) -> Unit, onPlacement: (Lang) -> Unit, onAllowNotify: () -> Unit,
+    app: Store, courses: Map<Lang, Course>, speech: Speech, tutor: Tutor, canNotify: Boolean, tab: Tab, onTab: (Tab) -> Unit,
+    onStart: (Lang) -> Unit, onOpen: (Lang, Entry) -> Unit, onReview: (Lang) -> Unit, onPlacement: (Lang) -> Unit, onAllowNotify: () -> Unit,
     account: Account = Account(),
 ) {
     app.version
@@ -142,9 +145,10 @@ fun MainScreen(
         androidx.compose.runtime.CompositionLocalProvider(LocalPalette provides base) {
             Box(Modifier.weight(1f).widthIn(max = 600.dp)) {
                 when (tab) {
-                    Tab.TODAY -> Today(app, courses, speech, dark, canNotify, onLesson, onAllowNotify)
-                    Tab.CHAPTERS -> Chapters(app, courses, dark, onLesson)
-                    Tab.YOU -> You(app, dark, account, onPlacement)
+                    Tab.TODAY -> Today(app, courses, speech, dark, canNotify, account, onStart, onAllowNotify)
+                    Tab.REVIEW -> Review(app, dark, onReview)
+                    Tab.REAL -> RealTexts(app, tutor, dark, onOpen)
+                    Tab.YOU -> You(app, courses, dark, account, onPlacement, onOpen)
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).widthIn(max = 600.dp)) {
@@ -167,8 +171,8 @@ private fun Page(content: @Composable ColumnScope.() -> Unit) =
 
 @Composable
 private fun Today(
-    app: Store, courses: Map<Lang, Course>, speech: Speech, dark: Boolean, canNotify: Boolean,
-    onLesson: (Lang, Chapter?) -> Unit, onAllowNotify: () -> Unit,
+    app: Store, courses: Map<Lang, Course>, speech: Speech, dark: Boolean, canNotify: Boolean, account: Account,
+    onStart: (Lang) -> Unit, onAllowNotify: () -> Unit,
 ) = Page {
     val p = LocalPalette.current
     val context = LocalContext.current
@@ -176,7 +180,9 @@ private fun Today(
     if (active.isEmpty()) Text("Both languages are switched off. Turn one on under You.", style = Type.body, color = p.ink)
     // Whatever is still to do comes first, in the order of the day.
     active.sortedWith(compareBy({ today() in app[it].days }, { app[it].hour * 60 + app[it].minute }))
-        .forEach { lang -> InLanguage(lang, dark) { Poster(app[lang], courses.getValue(lang)) { onLesson(lang, null) } } }
+        .forEach { lang -> InLanguage(lang, dark) { Poster(app, lang, courses.getValue(lang)) { onStart(lang) } } }
+    if (account.name != null && account.busy) Text("Writing your next lessons…", style = Type.small, color = p.quiet)
+    else account.problem?.let { Text(it, style = Type.small, color = p.quiet) }
     if (active.isNotEmpty() && !canNotify) Notice("Reminders are blocked, so nothing will bring you back tomorrow.", "Allow notifications", onAllowNotify)
     active.filter { speech.hasVoice(it) == false }.forEach { lang ->
         Notice("This phone has no ${lang.title} voice yet, so listening exercises are off.", "Install a voice") {
@@ -196,31 +202,37 @@ private fun Notice(text: String, action: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Poster(s: LangState, course: Course, onStart: () -> Unit) {
+private fun Poster(app: Store, lang: Lang, course: Course, onStart: () -> Unit) {
     val p = LocalPalette.current
+    val s = app[lang]
+    val ready = if (s.placed) s.waiting.firstOrNull() else null
+    val minutes = (s.seconds[today()] ?: 0) / 60
     val planner = remember(course) { Planner(course) }
-    val done = today() in s.days
-    val review = s.placed && planner.isReview(s, today())
+    val done = minutes >= app.goal
+    val review = ready == null && s.placed && planner.isReview(s, today())
     val chapter = if (review) null else planner.nextChapter(s)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(p.hue).clickable(role = Role.Button, onClick = onStart).padding(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(course.lang.native, Modifier.weight(1f), style = Type.line, color = p.onHue)
-            Text(if (!s.placed) "Level check first" else if (chapter?.personal == true) "Written for you" else s.level.name, style = Type.small, color = p.onHue)
+            Text(if (!s.placed) "Level check first" else if (ready?.form == Path.REAL) "Real text, ${ready.level}" else if (ready == null) "Built-in, ${s.level}" else s.level.name, style = Type.small, color = p.onHue)
         }
-        Picture(if (!s.placed) "signpost" else chapter?.picture ?: "book", p, Modifier.fillMaxWidth().height(150.dp).padding(vertical = 8.dp))
+        Picture(if (!s.placed) "signpost" else if (ready != null) picture(app, ready) else chapter?.picture ?: "book", p, Modifier.fillMaxWidth().height(150.dp).padding(vertical = 8.dp))
         Text(
             when {
                 !s.placed -> "Find your level"
+                ready != null -> ready.title.shown(app.stressMarks)
                 chapter == null -> "Bring back what's fading"
                 else -> chapter.title
             },
             style = Type.title, color = p.onHue,
         )
+        if (ready != null) Text(ready.english, Modifier.padding(top = 4.dp), style = Type.body, color = p.onHue)
+        if (s.placed) Text(if (done) "$minutes minutes today, goal reached" else "$minutes of ${app.goal} minutes today", Modifier.padding(top = 8.dp), style = Type.small, color = p.onHue)
         Spacer(Modifier.height(14.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Week(s, Modifier.weight(1f))
             Text(
-                if (done) "Done. One more?" else if (s.placed) "Start, 5 min" else "Start, 2 min",
+                if (done) "One more?" else "Start",
                 Modifier.clip(RoundedCornerShape(14.dp)).background(if (done) Color.White.copy(alpha = 0.18f) else p.pop).padding(horizontal = 16.dp, vertical = 12.dp),
                 style = Type.strong, color = if (done) p.onHue else DeepInk,
             )
@@ -247,58 +259,120 @@ private fun Week(s: LangState, modifier: Modifier) {
 }
 
 @Composable
-private fun Chapters(app: Store, courses: Map<Lang, Course>, dark: Boolean, onLesson: (Lang, Chapter?) -> Unit) {
+private fun Card(title: String, content: @Composable ColumnScope.() -> Unit) {
+    val p = LocalPalette.current
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card).padding(20.dp)) {
+        Text(title, style = Type.title, color = p.ink)
+        Spacer(Modifier.height(6.dp))
+        content()
+    }
+}
+
+private fun picture(app: Store, e: Entry) = if (e.form == Path.REAL) "letter" else app.content(e.id)?.optString("picture")?.takeIf { it in pictureNames } ?: "book"
+
+@Composable
+private fun Review(app: Store, dark: Boolean, onReview: (Lang) -> Unit) = Page {
     val base = LocalPalette.current
     val active = Lang.entries.filter { app[it].on }
-    var chosen by remember { mutableStateOf(active.firstOrNull()) }
-    val lang = chosen ?: return Page { Text("Turn on a language under You.", style = Type.body, color = base.ink) }
-    val s = app[lang]
-    val next = remember(app.version, lang) { Planner(courses.getValue(lang)).nextChapter(s) }
-    Page {
-        if (active.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            active.forEach { l ->
-                val here = l == lang
-                val lp = palette(l, dark)
-                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(if (here) lp.hue else base.card).clickable(role = Role.Tab) { chosen = l }.semantics { selected = here }.padding(horizontal = 18.dp), Alignment.Center) {
-                    Text(l.title, style = Type.strong, color = if (here) lp.onHue else base.ink)
-                }
-            }
-        }
+    Text("What you found hard", style = Type.title, color = base.ink)
+    Text("Anything you miss, nearly miss or need a hint for comes here, and returns until it sticks.", style = Type.body, color = base.ink)
+    active.forEach { lang ->
+        val s = app[lang]
+        val due = s.hardest(today())
+        val open = s.hard.values.filter { it.strength < Hard.LASTING }.sortedWith(compareBy({ it.strength }, { it.due }))
         InLanguage(lang, dark) {
             val p = LocalPalette.current
-            val all = courses.getValue(lang).chapters.filter { s.heritage || !it.home }
-            val groups = listOf("Written for you" to all.filter { it.personal }) + Level.entries.map { l -> l.name to all.filter { !it.personal && it.level == l } }
-            groups.forEach { (name, list) ->
-                if (list.isEmpty()) return@forEach
-                Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.Bottom) {
-                    Text(name, Modifier.weight(1f), style = Type.title, color = base.ink)
-                    Text("${list.count { it.id in s.done }} of ${list.size}", style = Type.small, color = base.quiet)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(base.card).padding(20.dp)) {
+                Text(lang.title, style = Type.title, color = base.ink)
+                Text(if (s.hard.isEmpty()) "Nothing yet. Your next lessons will fill this." else if (due.isEmpty()) "Nothing due today" else "${due.size} due today", style = Type.small, color = base.quiet)
+                if (s.hard.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    BigButton(if (due.isEmpty()) "Practise the weakest anyway" else "Practise ${minOf(10, due.size)}, hardest first", back = p.hue, front = p.onHue) { onReview(lang) }
                 }
-                list.forEach { c ->
-                    val done = c.id in s.done
-                    val now = s.placed && c.id == next?.id
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (now) p.hue else base.card)
-                            .clickable(role = Role.Button) { onLesson(lang, c) }.padding(12.dp),
-                        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)).background(p.hue).padding(6.dp)) { Picture(c.picture, p, Modifier.fillMaxSize()) }
-                        Column(Modifier.weight(1f)) {
-                            Text(c.title, style = Type.strong, color = if (now) p.onHue else base.ink)
-                            if (now) Text("Up next", style = Type.small, color = p.onHue)
-                        }
-                        if (done) Box(Modifier.semantics { contentDescription = "Finished" }) { Icon(Glyph.CHECK, base.right) }
+                open.take(12).forEach { h ->
+                    Column(Modifier.padding(top = 12.dp)) {
+                        Text(h.point.text.shown(app.stressMarks), style = Type.line, color = base.ink)
+                        Text(h.point.english, style = Type.small, color = base.quiet)
                     }
                 }
+                if (open.size > 12) Text("And ${open.size - 12} more", Modifier.padding(top = 12.dp), style = Type.small, color = base.quiet)
             }
         }
     }
 }
 
+/** Real articles to choose from, easiest first, and places to listen. */
 @Composable
-private fun You(app: Store, dark: Boolean, account: Account, onPlacement: (Lang) -> Unit) = Page {
+private fun RealTexts(app: Store, tutor: Tutor, dark: Boolean, onOpen: (Lang, Entry) -> Unit) = Page {
+    val base = LocalPalette.current
+    val links = androidx.compose.ui.platform.LocalUriHandler.current
+    val scope = rememberCoroutineScope()
+    val active = Lang.entries.filter { app[it].on }
+    var chosen by remember { mutableStateOf(active.firstOrNull()) }
+    var busy by remember { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    Text("Real things to read", style = Type.title, color = base.ink)
+    Text("Read it alone first. Then see what you were missing.", style = Type.body, color = base.ink)
+    val lang = chosen ?: return@Page
+    val s = app[lang]
+    if (active.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        active.forEach { l ->
+            val here = l == lang
+            val lp = palette(l, dark)
+            Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp)).background(if (here) lp.hue else base.card).clickable(role = Role.Tab) { chosen = l }.semantics { selected = here }.padding(horizontal = 18.dp), Alignment.Center) {
+                Text(l.title, style = Type.strong, color = if (here) lp.onHue else base.ink)
+            }
+        }
+    }
+    val mine = s.written.values.filter { it.form == Path.REAL }.sortedWith(compareBy({ it.done ?: Long.MAX_VALUE }, { it.id })).reversed()
+    var found by remember(lang) { mutableStateOf<List<Article>?>(null) }
+    var looking by remember(lang) { mutableStateOf(true) }
+    LaunchedEffect(lang) { found = tutor.articles(lang); looking = false }
+
+    @Composable fun item(title: String, below: String, onClick: () -> Unit) = Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(base.card).clickable(enabled = busy == null, role = Role.Button, onClick = onClick).padding(18.dp),
+    ) { Text(title, style = Type.line, color = base.ink); Text(below, style = Type.small, color = base.quiet) }
+
+    mine.take(5).forEach { e -> item(e.title, if (e.done == null) "Ready to read" else "Read. Open it again") { onOpen(lang, e) } }
+    if (failed) Text("Couldn't prepare that one. Check your connection, or try later if Gemini's daily limit is used up.", style = Type.body, color = base.ink)
+    if (!tutor.ready) Text("Sign in under You to get questions and explanations with these.", style = Type.body, color = base.ink)
+    val seen = mine.map { it.link }
+    if (looking) Text("Looking for articles…", style = Type.small, color = base.quiet)
+    else if (found == null) Text("No connection, so no new articles.", style = Type.body, color = base.ink)
+    found.orEmpty().filter { it.link !in seen }.forEach { a ->
+        item(a.title, if (busy == a.link) "Preparing questions. This takes up to a minute…" else a.source) {
+            if (!tutor.ready) { runCatching { links.openUri(a.link) }; return@item }
+            busy = a.link; failed = false
+            scope.launch {
+                val id = tutor.prepare(a)
+                busy = null
+                app[lang].written[id]?.let { onOpen(lang, it) } ?: run { failed = true }
+            }
+        }
+    }
+    val (name, page) = Real.listening.getValue(lang)
+    Text("Real things to hear", Modifier.padding(top = 8.dp), style = Type.title, color = base.ink)
+    item(name, "Opens the publisher's own page, because its terms don't allow more") { runCatching { links.openUri(page) } }
+}
+
+@Composable
+private fun You(app: Store, courses: Map<Lang, Course>, dark: Boolean, account: Account, onPlacement: (Lang) -> Unit, onOpen: (Lang, Entry) -> Unit) = Page {
     val base = LocalPalette.current
     if (account.available) AccountCard(app, account)
+    Card("Daily goal") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("${app.goal} minutes in each language", Modifier.weight(1f), style = Type.body, color = base.ink)
+            QuietButton("Less", color = base.ink) { app.edit { goal = (goal - 5).coerceAtLeast(5) } }
+            QuietButton("More", color = base.ink) { app.edit { goal = (goal + 5).coerceAtMost(60) } }
+        }
+    }
+    Card("Your instructions") {
+        Text("Lessons follow these before anything the app plans itself.", style = Type.small, color = base.quiet)
+        Spacer(Modifier.height(10.dp))
+        Editable("For example: more past tense, no business topics", app.wishes, 1000) { app.edit { wishes = it } }
+        Spacer(Modifier.height(10.dp))
+        Editable("What do you like? Separate with commas", app.interests, 200) { app.edit { interests = it } }
+    }
     Lang.entries.forEach { lang ->
         InLanguage(lang, dark) {
             val p = LocalPalette.current
@@ -316,12 +390,33 @@ private fun You(app: Store, dark: Boolean, account: Account, onPlacement: (Lang)
                     TimeButton(app, lang, base.ink)
                     if (s.placed) {
                         Spacer(Modifier.height(8.dp))
-                        Skill.entries.forEach { skill -> SkillBar(skill, s.ability[skill.ordinal], base, p) }
-                        if (s.mem.isNotEmpty()) Text("${s.mem.size} phrases met, ${s.mem.count { it.value.strength >= 21 }} of them good for three weeks or more", Modifier.padding(top = 10.dp), style = Type.small, color = base.quiet)
-                    }
-                    if (s.note.isNotBlank()) {
-                        Spacer(Modifier.height(14.dp))
-                        Editable("What your own chapters work on", s.note, Personal.NOTE_LENGTH) { app.edit { s.note = it } }
+                        Text("What you can do", style = Type.small, color = base.quiet)
+                        Skill.entries.forEach { skill -> SkillBar(skill.title, s.ability[skill.ordinal], base, p) }
+                        Text("What you know", Modifier.padding(top = 8.dp), style = Type.small, color = base.quiet)
+                        SkillBar("Grammar", s.know[0], base, p)
+                        SkillBar("Vocabulary", s.know[1], base, p)
+                        val list = courses.getValue(lang).chapters.filter { it.level == s.level && (s.heritage || !it.home) }
+                        Text("${list.count { it.id in s.done }} of ${list.size} grammar points covered at ${s.level}. ${s.hard.values.count { it.strength >= Hard.LASTING }} of ${s.hard.size} hard items now stick.", Modifier.padding(top = 10.dp), style = Type.small, color = base.quiet)
+                        Row {
+                            fun shift(by: Float) = app.edit { listOf(s.ability, s.know).forEach { a -> a.indices.forEach { a[it] = (a[it] + by).coerceIn(0f, 5f) } } }
+                            QuietButton("Make it easier", color = base.ink) { shift(-0.5f) }
+                            QuietButton("Make it harder", color = base.ink) { shift(0.5f) }
+                        }
+                        val past = s.written.values.filter { it.done != null }.sortedByDescending { it.done }
+                        var all by remember { mutableStateOf(false) }
+                        if (past.isNotEmpty()) {
+                            Text("Lessons you've had", Modifier.padding(top = 8.dp), style = Type.strong, color = base.ink)
+                            past.take(if (all) past.size else 3).forEach { e ->
+                                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = "Do it again") { onOpen(lang, e) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(e.title.shown(app.stressMarks), style = Type.line, color = base.ink)
+                                        Text(LocalDate.ofEpochDay(e.done!!).format(java.time.format.DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)) + ", ${e.level}", style = Type.small, color = base.quiet)
+                                    }
+                                    e.score?.let { Text("$it", style = Type.strong, color = base.ink) }
+                                }
+                            }
+                            if (past.size > 3) QuietButton(if (all) "Show fewer" else "Show all ${past.size}", color = base.ink) { all = !all }
+                        }
                     }
                     QuietButton(if (s.placed) "Check my level again" else "Check my level", Modifier.padding(top = 4.dp), color = base.ink) { onPlacement(lang) }
                 }
@@ -341,12 +436,12 @@ private fun You(app: Store, dark: Boolean, account: Account, onPlacement: (Lang)
 private fun AccountCard(app: Store, account: Account) {
     val p = LocalPalette.current
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.card).padding(20.dp)) {
-        Text("Chapters written for you", style = Type.title, color = p.ink)
+        Text("Lessons written for you", style = Type.title, color = p.ink)
         Spacer(Modifier.height(6.dp))
         if (account.name == null) {
             Text(
-                "Sign in and about every third lesson will be built around your own mistakes. Your progress is backed up too. " +
-                    "Your mistakes, levels and interests are sent to Google's Gemini to write the chapters.",
+                "Sign in and every lesson is written around your level, your mistakes and what you like. Your progress is backed up too. " +
+                    "Your mistakes, levels, interests, instructions and written or spoken answers are sent to Google's Gemini. Until then you get the built-in course.",
                 style = Type.body, color = p.ink,
             )
             Spacer(Modifier.height(14.dp))
@@ -354,7 +449,6 @@ private fun AccountCard(app: Store, account: Account) {
         } else {
             Text(if (account.busy) "Updating…" else "Signed in as ${account.name}", style = Type.small, color = p.quiet)
             Spacer(Modifier.height(14.dp))
-            Editable("What do you like? Chapters will be set there", app.interests, 200) { app.edit { interests = it } }
             QuietButton("Sign out", color = p.ink, onClick = account.signOut)
         }
         account.problem?.let { Text(it, Modifier.padding(top = 8.dp), style = Type.small, color = p.ink) }
@@ -378,12 +472,12 @@ private fun Editable(label: String, saved: String, limit: Int, onSave: (String) 
 
 /** One segment per level, A1 to C1, filled to where this skill stands. */
 @Composable
-private fun SkillBar(skill: Skill, ability: Float, base: Palette, p: Palette) {
+private fun SkillBar(title: String, ability: Float, base: Palette, p: Palette) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) { contentDescription = "${skill.title}: ${levelOf(ability)}" },
+        Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) { contentDescription = "$title: ${levelOf(ability)}" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(skill.title, Modifier.weight(0.34f), style = Type.small, color = base.ink)
+        Text(title, Modifier.weight(0.34f), style = Type.small, color = base.ink)
         Row(Modifier.weight(0.54f), Arrangement.spacedBy(4.dp)) {
             repeat(Level.entries.size) { i ->
                 Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(base.line)) {
@@ -408,7 +502,7 @@ fun PlacementScreen(app: Store, course: Course, speech: Speech, onDone: () -> Un
     val stage = remember(heritage) { Stage(lang, speech, app.stressMarks, false, strict = heritage) { true } }
     BackHandler(onBack = onLeave)
     fun save(ability: FloatArray) {
-        app.edit { app[lang].also { s -> ability.copyInto(s.ability); s.placed = true; s.heritage = heritage; s.half = null } }
+        app.edit { app[lang].also { s -> ability.copyInto(s.ability); s.know[0] = ability[Skill.WRITE.ordinal]; s.know[1] = ability[Skill.READ.ordinal]; s.placed = true; s.heritage = heritage; s.half = null } }
         onDone()
     }
     Column(Modifier.fillMaxSize().background(if (step == 1) p.paper else p.hue).safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {

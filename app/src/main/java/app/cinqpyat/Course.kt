@@ -49,10 +49,6 @@ data class Chapter(
     val tasks: List<Task>,
     /** Only for people who grew up with the language. */
     val home: Boolean,
-    /** The text it was read from. */
-    val source: String = "",
-    /** Written by the AI from this learner's own mistakes. */
-    val personal: Boolean = false,
 )
 
 class Course(val lang: Lang, val chapters: List<Chapter>) {
@@ -61,11 +57,6 @@ class Course(val lang: Lang, val chapters: List<Chapter>) {
     fun at(level: Level) = chapters.filter { it.level == level }
     val top = chapters.maxOf { it.level }
     val hasHome = chapters.any { it.home }
-
-    /** The same course with the learner's own chapters added. One that can't be read is left out rather than fatal. */
-    fun with(own: Collection<String>) = Course(lang, (chapters + own.mapNotNull { text ->
-        runCatching { read(lang, text, false).single().copy(personal = true) }.getOrNull()
-    }).sortedBy { it.level })
 
     companion object {
         fun parse(lang: Lang, source: String, home: String = ""): Course =
@@ -115,7 +106,6 @@ class Course(val lang: Lang, val chapters: List<Chapter>) {
                     Task(if (how == "write") Skill.WRITE else Skill.SPEAK, prompt, clean(lang, model))
                 },
                 home = home,
-                source = lines.joinToString("\n"),
             )
         }
 

@@ -17,10 +17,20 @@ private const val CHANNEL = "lessons"
 private const val REMIND = "app.cinqpyat.REMIND"
 private const val SNOOZE = "app.cinqpyat.SNOOZE"
 const val EXTRA_LANG = "lang"
+const val EXTRA_NUDGE = "nudge"
 
 fun nextReminder(now: ZonedDateTime, hour: Int, minute: Int): ZonedDateTime {
     val today = now.toLocalDate().atTime(hour, minute).atZone(now.zone)
     return if (today.isAfter(now)) today else now.toLocalDate().plusDays(1).atTime(hour, minute).atZone(now.zone)
+}
+
+/** What a reminder leans on. All of them are true; they differ in what they put first. */
+enum class Nudge { STREAK, PROGRESS, STORY }
+
+/** Mostly the kind that has worked best so far, but the others still get a turn. */
+fun Store.nudge(able: List<Nudge>, rng: kotlin.random.Random = kotlin.random.Random.Default): Nudge {
+    fun rate(n: Nudge) = nudges[n].let { ((it?.get(1) ?: 0) + 1f) / ((it?.get(0) ?: 0) + 2f) }
+    return if (rng.nextInt(4) == 0) able.random(rng) else able.shuffled(rng).maxBy(::rate)
 }
 
 object Reminders {
@@ -61,10 +71,12 @@ object Reminders {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, "Daily lessons", NotificationManager.IMPORTANCE_DEFAULT),
         )
-        val (title, text) = message(app.course(lang), s, today())
+        val kind = app.store.nudge(Nudge.entries.filter { nudge(it, lang, s, today()) != null }.ifEmpty { listOf(Nudge.STORY) })
+        val (title, text) = nudge(kind, lang, s, today()) ?: message(app.course(lang), s, today())
+        app.store.edit { nudges.getOrPut(kind) { IntArray(2) }[0]++ }
         val open = PendingIntent.getActivity(
             app, lang.ordinal,
-            Intent(app, MainActivity::class.java).putExtra(EXTRA_LANG, lang.code)
+            Intent(app, MainActivity::class.java).putExtra(EXTRA_LANG, lang.code).putExtra(EXTRA_NUDGE, kind.name)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -81,6 +93,14 @@ object Reminders {
                 .addAction(Notification.Action.Builder(null, "In an hour", broadcast(app, SNOOZE, lang)).build())
                 .build(),
         )
+    }
+
+    /** Null when there's nothing true to say of this kind. */
+    fun nudge(kind: Nudge, lang: Lang, s: LangState, today: Long): Pair<String, String>? = when (kind) {
+        Nudge.STREAK -> s.streak(today).takeIf { it >= 2 }?.let { "$it days of ${lang.title} in a row" to "A lesson today makes it ${it + 1}." }
+        Nudge.PROGRESS -> s.hard.values.count { it.strength >= Hard.LASTING }.takeIf { it > 0 }
+            ?.let { "$it ${if (it == 1) "thing" else "things"} you found hard in ${lang.title} now stick" to "${s.hardest(today).size} more are ready to practise." }
+        Nudge.STORY -> s.waiting.firstOrNull()?.let { "${lang.title}: ${it.title.spoken()}" to it.english }
     }
 
     /** The reminder is itself a tiny review: the phrase most in need of one, or today's hook. */
