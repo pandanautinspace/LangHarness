@@ -64,9 +64,11 @@ object Records {
             val field = if (lang == Lang.RU) "russianLevels" else "frenchLevels"
             if (lang in placed || had == null) put(field, store[lang].ability.let { a ->
                 fun of(n: Float) = (n * 100).toLong().coerceIn(0, 600)
+                // Not measured on their own here, so what the account has stays.
+                fun kept(k: String, n: Float) = ((had?.get(field) as? Map<*, *>)?.get(k) as? Number)?.toLong() ?: of(n)
                 mapOf(
                     "reading" to of(a[0]), "listening" to of(a[1]), "speaking" to of(a[2]), "writing" to of(a[3]),
-                    "grammar" to of(a[3]), "vocabulary" to of(a[0]),
+                    "grammar" to kept("grammar", a[3]), "vocabulary" to kept("vocabulary", a[0]),
                 )
             })
         }
@@ -92,7 +94,13 @@ object Records {
 
     // ---------------------------------------------------------------- Restoring
 
-    /** Adds whatever the account knows and this phone doesn't. For a phrase known to both, the later answer wins. */
+    /** The level every skill has in Slovo & Mot until someone sets it. */
+    private const val UNSET = 30
+
+    /**
+     * Adds whatever the account knows and this phone doesn't. For a phrase known to both, the later answer wins.
+     * Levels set in Slovo & Mot replace the level check the first time a phone signs in, even if it was already taken.
+     */
     fun restore(store: Store, profile: Doc?, cards: Collection<Doc>, lessons: Collection<Doc>, days: Collection<Doc>) {
         for (lang in Lang.entries) {
             val s = store[lang]
@@ -115,13 +123,15 @@ object Records {
             val studied = days.mine().mapNotNull { d -> runCatching { LocalDate.parse(d["dateKey"] as String).toEpochDay() }.getOrNull() }
             s.days += studied
             s.lessons = maxOf(s.lessons, studied.size)
-            if (!s.placed && studied.isNotEmpty()) {
-                val levels = profile?.get(if (lang == Lang.RU) "russianLevels" else "frenchLevels") as? Map<*, *>
+            val levels = profile?.get(if (lang == Lang.RU) "russianLevels" else "frenchLevels") as? Map<*, *>
+            val marked = levels.orEmpty().values.any { it is Number && it.toInt() != 0 && it.toInt() != UNSET }
+            val firstTime = store.owner.isEmpty() && studied.isEmpty()
+            if (if (s.placed) marked && firstTime else marked || studied.isNotEmpty()) {
                 listOf("reading", "listening", "speaking", "writing").forEachIndexed { i, k ->
                     s.ability[i] = ((levels?.get(k) as? Number)?.toFloat() ?: 0f).div(100f).coerceIn(0f, 5f)
                 }
                 // Only people who grew up with the language are ever given these chapters.
-                s.heritage = (s.done + s.mem.keys).any { it.startsWith("home-") }
+                s.heritage = s.heritage || (s.done + s.mem.keys).any { it.startsWith("home-") }
                 s.on = true; s.placed = true
             }
         }

@@ -116,8 +116,8 @@ class Cloud(private val app: App) {
         val days = me.collection("reviewSessions").ours()
 
         store.edit {
-            owner = user.uid
             Records.restore(this, profile, cards.values, lessons.values, days.values)
+            owner = user.uid
         }
         if (!store.welcomed && Lang.entries.any { store[it].on && store[it].placed }) store.welcome()
         // Someone who has only just signed in, with no history here or there, has nothing to save yet.

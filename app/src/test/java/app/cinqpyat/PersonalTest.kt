@@ -184,6 +184,26 @@ class PersonalTest {
         assertEquals(nothing, Records.changes(days, again[2], emptySet()))
     }
 
+    @Test fun `levels set in Slovo and Mot are used, and not overwritten`() {
+        fun levels(vararg n: Long) = listOf("reading", "listening", "speaking", "writing", "grammar", "vocabulary").zip(n.toList()).toMap()
+        val had = mapOf("russianLevels" to levels(330, 310, 220, 120, 150, 260), "frenchLevels" to levels(30, 30, 30, 30, 30, 30))
+        fun signIn(st: Store) = st.edit { Records.restore(this, had, emptyList(), emptyList(), emptyList()); owner = "me" }
+
+        val new = store("c.json").also(::signIn)
+        assertTrue(new[Lang.RU].on && new[Lang.RU].placed)
+        assertArrayEquals(floatArrayOf(3.3f, 3.1f, 2.2f, 1.2f), new[Lang.RU].ability, 0.001f)
+        assertFalse(new[Lang.FR].placed)
+        val saved = Records.profile(new, had, 20001)
+        assertEquals(had["russianLevels"], saved["russianLevels"]); assertFalse("frenchLevels" in saved)
+
+        // A phone that already took the level check uses them too, but only the first time it signs in.
+        val tested = store("d.json").also { st -> st.edit { st[Lang.RU].apply { on = true; placed = true; ability.fill(1f) } }; signIn(st) }
+        assertEquals(3.3f, tested[Lang.RU].ability[0], 0.001f)
+        tested.edit { tested[Lang.RU].ability.fill(2f) }
+        signIn(tested)
+        assertEquals(2f, tested[Lang.RU].ability[0], 0.001f)
+    }
+
     @Test fun `the later answer wins`() {
         val a = studied()
         val cards = save(a)[0]
