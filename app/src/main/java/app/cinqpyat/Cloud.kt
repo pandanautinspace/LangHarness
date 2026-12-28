@@ -190,18 +190,10 @@ class Cloud(private val app: App) {
         },
     )
 
-    /** The same two models as Slovo & Mot, with longer limits because nobody is waiting. */
-    private suspend fun ask(prompt: String): String {
-        try {
-            withTimeout(60_000) { model("gemini-4-hydrogen", ThinkingLevel.LOW).generateContent(prompt).text }?.let { return it }
-        } catch (e: TimeoutCancellationException) {
-            Log.w("Cloud", "first model timed out", e)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w("Cloud", "first model failed", e)
-        }
-        return withTimeout(60_000) { model("gemini-3.5-flash-lite", ThinkingLevel.MINIMAL).generateContent(prompt).text }
-            ?: error("empty reply")
-    }
+    /**
+     * Slovo & Mot falls back to gemini-3.5-flash-lite. Not here: asked for lessons, it made up Russian words and
+     * grammar rules, which no format check can catch. If this model is busy, the next lesson tries again.
+     */
+    private suspend fun ask(prompt: String): String =
+        withTimeout(120_000) { model("gemini-4-hydrogen", ThinkingLevel.LOW).generateContent(prompt).text } ?: error("empty reply")
 }
