@@ -30,6 +30,11 @@ interface Speech {
     fun canHear(lang: Lang): Boolean
     fun listen(lang: Lang, result: (Hearing) -> Unit)
     fun stop()
+    /** Records the learner for Gemini to listen to. Null when the microphone can't be used. */
+    fun record(result: (Take?) -> Unit) = result(null)
+    /** Ends a recording and hands it over; [stop] throws it away. */
+    fun recorded() {}
+    fun play(take: Take) {}
     /** Look for voices again, after a visit to the phone's settings. */
     fun refresh() {}
 }
@@ -41,6 +46,7 @@ class DeviceSpeech(private val context: Context) : Speech {
     private var recogniser: SpeechRecognizer? = null
     private var hearing: ((Hearing) -> Unit)? = null
     private val deaf = mutableSetOf<Lang>()
+    private val recorder = Recorder(main)
     private var saying = 0
     private var then: () -> Unit = {}
 
@@ -139,7 +145,12 @@ class DeviceSpeech(private val context: Context) : Speech {
         hearing = null
         recogniser?.destroy()
         recogniser = null
+        recorder.cancel()
     }
+
+    override fun record(result: (Take?) -> Unit) { stop(); recorder.start(result) }
+    override fun recorded() = recorder.finish()
+    override fun play(take: Take) { stop(); recorder.play(take) }
 
     override fun stop() {
         then = {}

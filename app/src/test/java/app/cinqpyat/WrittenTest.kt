@@ -238,6 +238,15 @@ class WrittenTest {
         assertEquals("j'avais", s.hard.values.single().next.answer)
     }
 
+    @Test fun `a recording is marked on what was heard`() {
+        val m = Coach.read("""{"heard": "это мой место", "score": 140, "scores": {"task": 80, "pronunciation": 40}, "fixes": [], "sounds": [{"word": "место", "note": "too long"}, {"word": "x", "note": ""}], "tip": "", "natural": ""}""")
+        assertEquals(100, m.score); assertEquals(40, m.voice!!.pronunciation); assertEquals(100, m.voice.fluency); assertEquals(1, m.voice.sounds.size)
+        assertNull(Coach.read("""{"score": 50}""").voice)
+        val wav = Wav.of(ByteArray(32_000))
+        assertEquals("RIFF", String(wav, 0, 4)); assertEquals(32_044, wav.size); assertEquals(1, Take(wav, false).seconds)
+        assertTrue("never change a score" in Coach.wishes("Be gentle")); assertEquals("", Coach.wishes(""))
+    }
+
     @Test fun `reminders favour what has worked, and only say true things`() {
         val st = store("n.json")
         st.nudges[Nudge.STREAK] = intArrayOf(10, 9); st.nudges[Nudge.STORY] = intArrayOf(10, 1); st.nudges[Nudge.PROGRESS] = intArrayOf(10, 1)

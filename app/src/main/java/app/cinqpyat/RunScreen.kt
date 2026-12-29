@@ -392,6 +392,10 @@ private fun LastStep(run: Run, stage: Stage, tutor: Tutor, onMark: (Mark) -> Uni
     var mark by remember { mutableStateOf(run.mark) }
     var busy by remember { mutableStateOf<String?>(null) }
     var alone by remember { mutableStateOf(false) } // no help to be had: compare with the model instead
+    // With Gemini to listen, a recording; without, the phone's own speech recogniser.
+    var typed by remember { mutableStateOf(writing || !tutor.ready) }
+    var take by remember { mutableStateOf<Take?>(null) }
+    var unheard by remember { mutableStateOf(false) }
     if (warm) return CardFrame(bottom = { BigButton("I've said them") { stage.speech.stop(); warm = false } }) {
         Text("Say these aloud first", style = Type.title, color = p.ink)
         Spacer(Modifier.height(8.dp))
@@ -402,6 +406,14 @@ private fun LastStep(run: Run, stage: Stage, tutor: Tutor, onMark: (Mark) -> Uni
     mark?.let { return MarkView(run, it, stage, onNext) }
 
     fun ask(what: String, work: suspend () -> Boolean) { busy = what; scope.launch { if (!work()) alone = true; busy = null } }
+    fun send(take: Take) = ask("Listening to it…") {
+        val m = tutor.mark(run.lang, run.level, f, "", take)
+        when {
+            m == null -> false
+            m.voice?.heard.isNullOrBlank() -> { unheard = true; true }
+            else -> { run.mine = m.voice.heard; onMark(m); mark = m; true }
+        }
+    }
     fun grade() { run.mine = text.trim(); ask("Marking it…") { tutor.mark(run.lang, run.level, f, run.mine)?.also { onMark(it); mark = it } != null } }
     fun check() {
         run.mine = text.trim()
@@ -432,7 +444,8 @@ private fun LastStep(run: Run, stage: Stage, tutor: Tutor, onMark: (Mark) -> Uni
                     decorationBox = { field -> Box(Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(16.dp)).background(p.card).border(1.5.dp, p.hue, RoundedCornerShape(16.dp)).padding(16.dp)) { field() } },
                 ) else Field(text, alone || busy != null)
                 if (!alone) QuietButton(if (phone) "Use the app's keyboard" else "Use my phone's keyboard", color = p.quiet) { phone = !phone }
-            } else if (!alone) Talk(text, stage, busy != null, { text = it }) { alone = true }
+            } else if (!alone && !typed) Record(take, unheard, stage, busy != null, { take = it; unheard = false }) { typed = true }
+            else if (!alone) Talk(text, stage, busy != null, { text = it }) { alone = true }
             if (alone) {
                 Spacer(Modifier.height(12.dp))
                 Text("No feedback right now, so compare with one good answer:", style = Type.small, color = p.quiet)
@@ -448,10 +461,53 @@ private fun LastStep(run: Run, stage: Stage, tutor: Tutor, onMark: (Mark) -> Uni
                 alone -> BigButton("Continue") { run.mine = text.trim(); onNext() }
                 writing && hints == null -> BigButton("Check it", enabled = text.isNotBlank(), onClick = ::check)
                 writing -> BigButton("Get my score", enabled = text.isNotBlank(), onClick = ::grade)
+                !typed -> BigButton("Get my score", enabled = take != null && !unheard) { take?.let { stage.speech.stop(); send(it) } }
                 else -> BigButton("Get my score", enabled = text.isNotBlank()) { if (tutor.ready) grade() else alone = true }
             }
         }
         if (writing && !phone && !alone && busy == null) Keyboard(stage.lang, text, spaces = true, marks = true) { text = it.take(2000) }
+    }
+}
+
+/** One recording, which can be played back and made again before it is sent. */
+@Composable
+private fun Record(take: Take?, unheard: Boolean, stage: Stage, busy: Boolean, onTake: (Take?) -> Unit, onDeaf: () -> Unit) {
+    val p = LocalPalette.current
+    val context = LocalContext.current
+    var live by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    fun start() {
+        live = true; note = null
+        onTake(null)
+        stage.speech.record { t ->
+            live = false
+            when {
+                t == null -> onDeaf()
+                t.seconds < 1 -> note = "That was too short. Tap and try again."
+                else -> { if (t.quiet) note = "That was very quiet. Listen to it, or record it again closer to the phone."; onTake(t) }
+            }
+        }
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) start() else onDeaf() }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        RoundButton(if (live) Glyph.STOP else Glyph.MIC, if (live) "Stop" else "Record", if (live) p.pop else p.hue, if (live) DeepInk else p.onHue, 88.dp) {
+            when {
+                busy -> {}
+                live -> stage.speech.recorded()
+                context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> start()
+                else -> ask.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        }
+        val said = when {
+            live -> "Recording. Tap when you've finished."
+            unheard -> "There were no words I could make out, so there's no score. Record it again."
+            note != null -> note!!
+            take != null -> "${take.seconds} seconds recorded. Tap to do it again."
+            else -> "Tap, then speak for up to a minute"
+        }
+        Text(said, Modifier.padding(10.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = Type.body, color = p.ink, textAlign = TextAlign.Center)
+        if (take != null && !live && !busy) QuietButton("Hear yourself", color = p.ink) { stage.speech.play(take) }
+        Text("Your recording goes to Gemini to be marked. The app doesn't keep it.", style = Type.small, color = p.quiet, textAlign = TextAlign.Center)
     }
 }
 
@@ -499,7 +555,8 @@ private fun MarkView(run: Run, m: Mark, stage: Stage, onNext: () -> Unit) {
     CardFrame(bottom = { BigButton("Continue", onClick = onNext) }) {
         Text("${m.score} out of 100", style = Type.giant, color = p.ink)
         Spacer(Modifier.height(8.dp))
-        listOf("Did the task" to m.task, "Grammar" to m.grammar, "Vocabulary" to m.vocabulary).forEach { (name, n) ->
+        val v = m.voice
+        (listOf("Did the task" to m.task, "Grammar" to m.grammar, "Vocabulary" to m.vocabulary) + if (v == null) emptyList() else listOf("Pronunciation" to v.pronunciation, "Fluency" to v.fluency)).forEach { (name, n) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(name, Modifier.weight(0.4f), style = Type.small, color = p.ink)
                 Box(Modifier.weight(0.5f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(p.line)) { Box(Modifier.fillMaxWidth(n / 100f).fillMaxHeight().background(p.hue)) }
@@ -507,6 +564,21 @@ private fun MarkView(run: Run, m: Mark, stage: Stage, onNext: () -> Unit) {
             }
         }
         if (m.good.isNotBlank()) { Spacer(Modifier.height(14.dp)); Text(m.good, style = Type.body, color = p.ink) }
+        if (v != null) {
+            Spacer(Modifier.height(14.dp))
+            Panel { Text("What I heard", style = Type.small, color = p.quiet); Text(v.heard, style = Type.line, color = p.ink) }
+            if (v.sounds.isNotEmpty() || v.tip.isNotBlank()) {
+                Spacer(Modifier.height(18.dp))
+                Text("How it sounded", style = Type.head, color = p.ink)
+                v.sounds.forEach { x ->
+                    Column(Modifier.padding(vertical = 8.dp)) {
+                        if (x.word.isNotBlank()) { Text(x.word, style = Type.line, color = p.ink); Listen(x.word, stage) }
+                        Text(x.note, style = Type.small, color = p.quiet)
+                    }
+                }
+                if (v.tip.isNotBlank()) Text(v.tip, style = Type.body, color = p.ink)
+            }
+        }
         if (m.fixes.isNotEmpty()) {
             Spacer(Modifier.height(18.dp))
             Text("To fix", style = Type.head, color = p.ink)

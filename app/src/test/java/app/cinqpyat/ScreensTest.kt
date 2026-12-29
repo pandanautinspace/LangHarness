@@ -33,13 +33,20 @@ private class FakeSpeech(var hears: Boolean = true) : Speech {
     override fun canHear(lang: Lang) = hears
     override fun listen(lang: Lang, result: (Hearing) -> Unit) = result(next)
     override fun stop() {}
+    var takes = mutableListOf<Take?>(Take(Wav.of(ByteArray(Wav.RATE * 2 * 7)), false))
+    private var result: ((Take?) -> Unit)? = null
+    override fun record(result: (Take?) -> Unit) { this.result = result }
+    override fun recorded() { result?.invoke(if (takes.size > 1) takes.removeAt(0) else takes[0]) }
 }
 
 private class FakeTutor(override val ready: Boolean = true) : Tutor {
     var asked = mutableListOf<String>()
+    var deaf = 0
     override suspend fun hints(lang: Lang, level: Level, f: Finish, answer: String) = listOf(Hint("oui", "Say what went wrong.")).also { asked += "hints $answer" }
-    override suspend fun mark(lang: Lang, level: Level, f: Finish, answer: String): Mark? {
-        asked += "mark $answer"
+    override suspend fun mark(lang: Lang, level: Level, f: Finish, answer: String, take: Take?): Mark? {
+        asked += if (take == null) "mark $answer" else "listen ${take.seconds}"
+        if (take != null) return Mark(64, 80, 55, 70, "You asked politely.", listOf(Fix("мой место", "моё место", "Место is neuter.", Sort.GRAMMAR)), "Извините, это моё место.",
+            Listened(if (deaf-- > 0) "" else "Извините, это мой место.", 58, 66, listOf(Sound("место", "The first е sounded like “ay”. Make it short: MYES-ta.")), "Make the stressed vowel longer than the others."))
         return Mark(72, 80, 60, 75, "“oui” is friendly.", listOf(Fix("j'ai avais", "j'avais", "One verb is enough here.", Sort.GRAMMAR)), "Oui, j'avais mal compris.")
     }
     override suspend fun explain(article: Article, words: List<String>) = words.map { Gloss(it, "meaning of $it") }
@@ -147,7 +154,13 @@ class ScreensTest {
                 if (tutor.ready) { shot("$name-hints"); type("oui"); tap("Get my score"); shot("$name-mark"); tap("Continue") } else { shot("$name-alone"); tap("Continue") }
             } else {
                 shot("$name-warm"); tap("I've said them"); shot("$name-say")
-                rule.onNodeWithContentDescription("Speak").performScrollTo().performClick(); rule.waitForIdle(); tap("Continue")
+                fun press(what: String) { rule.onNodeWithContentDescription(what).performScrollTo().performClick(); rule.waitForIdle() }
+                if (!tutor.ready) { press("Speak"); tap("Continue") }
+                else {
+                    press("Record"); shot("$name-recording"); press("Stop"); shot("$name-recorded"); tap("Get my score")
+                    if (tutor.asked.size == 1 && run.mark == null) { shot("$name-unheard"); press("Record"); press("Stop"); tap("Get my score") }
+                    shot("$name-mark"); tap("Continue")
+                }
             }
             Step.Alone -> {
                 shot("$name-alone-0")
@@ -173,7 +186,16 @@ class ScreensTest {
         assertTrue("past" in s.done)
     }
     @Test fun writtenLessonOffline() { val run = run(Lang.FR, "fr-1-1", FakeTutor(ready = false), "offline"); assertNull(run.mark); assertNotNull(run.score) }
-    @Test fun spokenLesson() { run(Lang.RU, "ru-1-0", FakeTutor(), "spoken") }
+    @Test fun spokenLesson() {
+        grant()
+        val tutor = FakeTutor().apply { deaf = 1 }
+        val run = run(Lang.RU, "ru-1-0", tutor, "spoken")
+        assertEquals("a recording without words isn't marked", listOf("listen 7", "listen 7"), tutor.asked)
+        assertEquals("Извините, это мой место.", run.mine); assertEquals(64, run.mark!!.score)
+        assertTrue("моё место" in app.store[Lang.RU].hard)
+    }
+    @Test fun spokenLessonOffline() { val run = run(Lang.RU, "ru-1-0", FakeTutor(ready = false), "spoken-offline"); assertNull(run.mark) }
+    private fun grant() = org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.RECORD_AUDIO)
     @Test fun realText() {
         val run = run(Lang.FR, "fr-1-2", FakeTutor(), "real", wrong = 2)
         assertEquals(listOf("personne ne = nobody"), run.gaps)

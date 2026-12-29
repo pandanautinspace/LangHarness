@@ -24,7 +24,7 @@ Sign-in, Firestore, App Check and Gemini all go through the existing Firebase pr
 
 `firestore.rules` is unchanged. `Records.kt` fits progress into the collections it allows: phrases and hard items are `reviewCards`, lessons and finished chapters are `lessons`, study days are `reviewSessions`. Ids start with `cinq_`, so lessons and cards from Slovo & Mot are left alone.
 
-Listening uses the phone's text-to-speech and speaking uses its speech recogniser, which may send audio to its provider (usually Google). Without a recogniser you compare yourself with the model and judge your own attempt.
+Listening uses the phone's text-to-speech and speaking uses its speech recogniser, which may send audio to its provider (usually Google). Signed in, the speaking at the end of a lesson is recorded and sent to Gemini, which marks what was said and how it sounded; the app keeps the words it heard, not the recording. Without a recogniser you compare yourself with the model and judge your own attempt.
 
 ## How it adapts
 

@@ -11,6 +11,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.ThinkingLevel
+import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
 import com.google.firebase.auth.auth
@@ -222,7 +223,10 @@ class Cloud(private val app: App) : Tutor {
             .map { Hint(it.optString("where"), it.optString("hint")) }.filter { it.hint.isNotBlank() }
     }
 
-    override suspend fun mark(lang: Lang, level: Level, f: Finish, answer: String) = if (!ready) null else quietly { Coach.read(ask(Coach.mark(lang, level, f, answer))) }
+    override suspend fun mark(lang: Lang, level: Level, f: Finish, answer: String, take: Take?) = if (!ready) null else quietly {
+        val prompt = (if (take == null) Coach.mark(lang, level, f, answer) else Coach.listen(lang, level, f)) + Coach.wishes(app.store.wishes)
+        Coach.read(ask(prompt, take))
+    }
 
     override suspend fun explain(article: Article, words: List<String>) = if (!ready) null else quietly {
         JSONObject(ask(Coach.explain(article, words))).optJSONArray("words").objects().map { Gloss(it.optString("text"), it.optString("en")) }.filter { it.english.isNotBlank() }
@@ -253,5 +257,7 @@ class Cloud(private val app: App) : Tutor {
      * Slovo & Mot falls back to gemini-3.5-flash-lite. Not here: asked for lessons, it made up Russian words and
      * grammar rules. If this model is busy, waiting is better.
      */
-    private suspend fun ask(prompt: String): String = withTimeout(120_000) { model.generateContent(prompt).text } ?: error("empty reply")
+    private suspend fun ask(prompt: String, take: Take? = null): String = withTimeout(120_000) {
+        model.generateContent(content { take?.let { inlineData(it.wav, "audio/wav") }; text(prompt) }).text
+    } ?: error("empty reply")
 }
